@@ -17,18 +17,18 @@
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/cloudflare": "14.4.8",
-    "@astrojs/sitemap": "3.7.5",
-    "astro": "7.4.12"
+    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.14"
   },
   "devDependencies": {
-    "@paper-design/shaders": "0.0.82",
-    "@playwright/test": "1.65.1",
+    "@paper-design/shaders": "0.0.84",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.2",
     "esbuild": "0.28.2",
-    "oxlint": "1.93.0",
+    "oxlint": "1.96.0",
     "typescript": "6.0.3",
-    "wrangler": "4.162.0"
+    "wrangler": "4.171.0"
   },
   "scripts": {
     "dev": "node scripts/build-depth-grain.mjs && astro dev",
