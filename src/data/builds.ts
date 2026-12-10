@@ -18,13 +18,13 @@ export interface Build {
   /** Recording that fades in over the screenshot while the card is hovered. */
   hoverVideo?: string;
   /** Drawn illustration shown in place of a screenshot on /builds. */
-  art?: 'workflow';
+  art?: 'workflow' | 'bills';
   accentColour: string;
   accentColourDark?: string;
 }
 
 /** Ordered by strength of proof. The first FEATURED_COUNT render large on /builds. */
-export const FEATURED_COUNT = 4;
+export const FEATURED_COUNT = 5;
 
 /** How many lead builds the Expertise teaser shows. */
 export const TEASER_COUNT = 3;
@@ -32,6 +32,18 @@ export const TEASER_COUNT = 3;
 export const buildsData = {
   title: 'What I Build',
   projects: [
+    {
+      id: 'rotto-snorkel',
+      title: 'Rotto Snorkel',
+      url: ROTTOSNORKEL_URL,
+      type: 'Public Website',
+      tagline: 'Live traffic-light safety ratings for 36 snorkel spots and wrecks',
+      description: 'Live snorkelling guide for Rottnest Island. An interactive map rates every spot and wreck green, amber or red from live wind, wave and swell data, picks the best bet right now, and opens each spot with its readings and how to get in.',
+      tags: ['React', 'MapLibre GL', 'Cloudflare Workers', 'Live Weather API'],
+      image: 'rottoSnorkelImage',
+      video: 'rottoSnorkelVideo',
+      accentColour: '#0ea5e9',
+    },
     {
       id: 'ascribe',
       title: 'ascribe',
@@ -48,16 +60,16 @@ export const buildsData = {
       accentColourDark: '#f2c230',
     },
     {
-      id: 'rotto-snorkel',
-      title: 'Rotto Snorkel',
-      url: ROTTOSNORKEL_URL,
-      type: 'Public Website',
-      tagline: 'Live traffic-light safety ratings for 36 snorkel spots and wrecks',
-      description: 'Live snorkelling guide for Rottnest Island. An interactive map rates every spot and wreck green, amber or red from live wind, wave and swell data, picks the best bet right now, and opens each spot with its readings and how to get in.',
-      tags: ['React', 'MapLibre GL', 'Cloudflare Workers', 'Live Weather API'],
-      image: 'rottoSnorkelImage',
-      video: 'rottoSnorkelVideo',
-      accentColour: '#0ea5e9',
+      id: 'bills-automation',
+      title: 'Bills Automation',
+      type: 'Human-in-the-Loop AI',
+      tagline: 'AI reads each bill. A person approves it with one tap.',
+      description: 'Bills from known suppliers, and any we forward, are read by AI, then checked a second time with no AI involved. Each waits on my phone as a card that shows the bill with every detail marked. One tap files the PDF and writes the register row; if something looks wrong, I can fix a value, dispute it or reject it. Nothing new is filed without that tap. If you pay supplier invoices by hand, you will recognise the job.',
+      tags: ['Gmail', 'n8n', 'Claude Haiku', 'Telegram', 'Notion', 'Postgres'],
+      image: 'billsAutomationImage',
+      art: 'bills',
+      accentColour: '#4f46e5',
+      accentColourDark: '#a5b4fc',
     },
     {
       id: 'workflow-automation',
