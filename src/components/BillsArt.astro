@@ -3,16 +3,18 @@
 const SCENE_SECONDS = 4.5;
 const envelope = 'M0 2h14v10H0z M0 2l7 5 7-5';
 const scenes = [
-  { app: 'Gmail', note: 'Inbox', step: ['Bill', 'arrives'], icon: envelope },
-  { app: 'Claude Haiku', note: 'AI reader', step: ['AI', 'reads'], icon: 'M1 4h12v9H1z M7 1v3 M4 8h1 M9 8h1' },
-  { app: 'Second check', note: 'No AI', step: ['Second', 'check'], icon: 'M0 4l2 2 4-5 M8 4h6 M0 11l2 2 4-5 M8 11h6' },
-  { app: 'Telegram', note: 'Bills bot', step: ['You', 'approve'], icon: 'M7 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M1 14c0-7 12-7 12 0' },
-  { app: 'Notion', note: 'Bills register', step: ['File &', 'record'], icon: 'M0 2h14v10H0z M0 6h14 M5 2v10' },
-  { app: 'Gmail', note: 'Sunday summary', step: ['Sunday', 'email'], icon: envelope },
+  { app: 'Gmail', note: 'Inbox', step: 'Email', icon: envelope },
+  { app: 'Claude Haiku', note: 'AI reader', step: 'AI reads', icon: 'M1 4h12v9H1z M7 1v3 M4 8h1 M9 8h1' },
+  { app: 'Second check', note: 'No AI', step: 'Check', icon: 'M0 4l2 2 4-5 M8 4h6 M0 11l2 2 4-5 M8 11h6' },
+  { app: 'Telegram', note: 'Bills bot', step: 'You approve', icon: 'M7 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M1 14c0-7 12-7 12 0' },
+  { app: 'Notion', note: 'Bills register', step: 'Filed', icon: 'M0 2h14v10H0z M0 6h14 M5 2v10' },
+  { app: 'Gmail', note: 'Sunday summary', step: 'Summary', icon: envelope },
 ];
 // The scene shown when nothing moves (reduced motion): the person's own part.
 const STILL_SCENE = 3;
 const LOOP_SECONDS = scenes.length * SCENE_SECONDS; // the CSS below carries the same 27s
+// The route's stops sit inside the window's width, evenly spaced.
+const stopX = (i: number) => 58 + i * 64.8;
 
 // A negative delay starts an animation part-way through its loop, so every
 // scene's keyframes can be written as if that scene came first.
@@ -44,21 +46,23 @@ const summary = [
 ---
 
 <svg class="bills-art" viewBox="0 0 440 470" role="img" aria-label="A person approves every new bill before filing. Follow a bill from the Gmail inbox through AI reading and a separate check against the PDF. In Telegram you can approve, fix a value, dispute or reject it. Approval files the PDF and adds a row in Notion. A Sunday email lists what needs attention, what is due soon and what was filed.">
-  <text class="ba-caption" x="220" y="33" text-anchor="middle">A person approves every bill</text>
-  {scenes.slice(1).map((_, i) => (
-    <path class="ba-link" transform={`translate(${45 + i * 70} 71)`} d="M17 0h34m-4 -4 4 4-4 4" />
-  ))}
-  <line class="ba-progress" x1="45" y1="71" x2="395" y2="71" />
+  <text class="ba-caption" x="220" y="38" text-anchor="middle">A person approves every bill</text>
+  <line class="ba-route" x1={stopX(0)} y1="76" x2={stopX(scenes.length - 1)} y2="76" />
+  <line class="ba-route ba-progress" x1={stopX(0)} y1="76" x2={stopX(scenes.length - 1)} y2="76" />
   {scenes.map(({ step, icon }, i) => (
-    <g class={i === STILL_SCENE ? 'ba-stop--person' : undefined} transform={`translate(${45 + i * 70} 71)`}>
-      <circle class="ba-window" r="15" />
-      <g {...sceneAttrs(i)}><circle class="ba-active" r="15" /></g>
+    <g class={i === STILL_SCENE ? 'ba-stop--person' : undefined} transform={`translate(${stopX(i)} 76)`}>
+      <circle class="ba-node" r="14" />
       <path class="ba-icon" transform="translate(-7 -7)" d={icon} />
-      <text class="ba-step" text-anchor="middle" y="33">{step[0]}<tspan x="0" dy="15">{step[1]}</tspan></text>
+      <text class="ba-step" text-anchor="middle" y="31">{step}</text>
+      <g {...sceneAttrs(i)}>
+        <circle class="ba-node ba-node--on" r="14" />
+        <path class="ba-icon ba-icon--on" transform="translate(-7 -7)" d={icon} />
+        <text class="ba-step ba-step--on" text-anchor="middle" y="31">{step}</text>
+      </g>
     </g>
   ))}
 
-  <g transform="translate(0 88)">
+  <g transform="translate(0 80)">
     <rect class="ba-window" x="44" y="52" width="352" height="312" rx="14" />
     <line class="ba-rule" x1="44" y1="86" x2="396" y2="86" />
     {scenes.map((scene, i) => (
@@ -418,35 +422,44 @@ const summary = [
   stroke-width: 1.5;
 }
 
-.ba-link {
-  fill: none;
-  stroke: var(--color-text-muted);
+/* The route: one quiet line with a stop for each step. */
+.ba-route {
+  stroke: color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+  stroke-width: 2;
+}
+
+.ba-node {
+  fill: var(--color-bg-primary);
+  stroke: var(--color-border-primary);
   stroke-width: 1.5;
 }
 
 .ba-step {
-  fill: var(--color-text-heading);
-  font-size: 12.5px;
+  fill: var(--color-text-muted);
+  font-size: 11px;
   font-weight: 600;
 }
 
+/* The stop whose screen is open below is filled in. */
+.ba-node--on {
+  fill: var(--card-accent);
+  stroke: var(--card-accent);
+}
+
+.ba-icon--on { stroke: var(--color-bg-primary); }
+.ba-step--on { fill: var(--color-text-heading); }
+
 /* The step where a person decides keeps its accent in every scene. */
-.ba-stop--person .ba-icon { stroke: var(--card-accent); }
+.ba-stop--person > .ba-node,
+.ba-stop--person > .ba-icon { stroke: var(--card-accent); }
 .ba-stop--person .ba-step { fill: var(--card-accent); }
 
-/* The route fills in behind the bill as it moves on; it rests at the person's step. */
+/* The line fills in behind the bill as it moves on; it rests at the person's step. */
 .ba-progress {
   stroke: var(--card-accent);
-  stroke-width: 2;
   transform-box: fill-box;
   transform-origin: left;
   transform: scaleX(0.6);
-}
-
-.ba-active {
-  fill: color-mix(in srgb, var(--card-accent) 24%, var(--color-bg-primary));
-  stroke: var(--card-accent);
-  stroke-width: 2.5;
 }
 
 /* The still state: the Telegram card, checked and waiting for the tap. */
