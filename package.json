@@ -37,7 +37,7 @@
     "check": "pnpm run build",
     "deploy": "node scripts/build-depth-grain.mjs && astro build && node scripts/patch-wrangler.mjs && node scripts/strip-prerender-nonce.mjs && node scripts/minify-inline-scripts.mjs && node scripts/verify-build.mjs && wrangler deploy",
     "lint": "oxlint",
-    "test:e2e": "pnpm run build && playwright test",
+    "test:e2e": "pnpm run lint && pnpm run build && playwright test",
     "test:prod": "E2E_TARGET=production playwright test",
     "cf-typegen": "wrangler types --env-file .dev.vars.example"
   },

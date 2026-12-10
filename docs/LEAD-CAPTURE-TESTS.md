@@ -30,6 +30,8 @@ A real browser fills the real form. The stand-ins are Turnstile's official test 
 
 Reply-To is the one field the simulator does not record, so no local test covers it.
 
+The three ports are fixed, and outside CI `reuseExistingServer` attaches to any server already listening on them. Two worktrees running the suite at once therefore test each other's build, with no error: run one at a time. A fresh worktree also needs `.dev.vars` copied in and `pnpm install` before it can build.
+
 ## Production target
 
 - **Synthetic submission.** A POST carrying `X-Synthetic-Check: <CONTACT_SYNTHETIC_TOKEN>` skips the human challenge but nothing else. The Action still calls siteverify and requires the exact `invalid-input-response` rejection, which a valid secret gives a dummy token (a bad secret gives `invalid-input-secret`). It then sends through the real `send_email` binding and sending domain, to `admin+synthetic@henriksoderlund.com` instead of the inbox. A leaked token can reach only that alias, which a Gmail filter archives. The binding's `allowed_destination_addresses` enforces the same limit at the platform level.
