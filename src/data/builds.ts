@@ -18,13 +18,13 @@ export interface Build {
   /** Recording that fades in over the screenshot while the card is hovered. */
   hoverVideo?: string;
   /** Drawn illustration shown in place of a screenshot on /builds. */
-  art?: 'workflow';
+  art?: 'workflow' | 'bills';
   accentColour: string;
   accentColourDark?: string;
 }
 
 /** Ordered by strength of proof. The first FEATURED_COUNT render large on /builds. */
-export const FEATURED_COUNT = 4;
+export const FEATURED_COUNT = 5;
 
 /** How many lead builds the Expertise teaser shows. */
 export const TEASER_COUNT = 3;
@@ -58,6 +58,18 @@ export const buildsData = {
       image: 'rottoSnorkelImage',
       video: 'rottoSnorkelVideo',
       accentColour: '#0ea5e9',
+    },
+    {
+      id: 'bills-automation',
+      title: 'Bills Automation',
+      type: 'Automation · Human Approval',
+      tagline: 'Bills that file themselves after one tap on the phone',
+      description: 'Paying household bills is the same job as paying supplier invoices by hand. Each bill that arrives by email is read by a small AI model, checked by a second reader with no AI in it, and sent to my phone as an approval card. One tap files the PDF under a standard name and writes the register row. 77 bills and receipts handled; across 2,337 test re-reads, the 2 that differed were both refused by the second reader.',
+      tags: ['n8n', 'Claude Haiku', 'Postgres', 'Telegram', 'Notion'],
+      image: 'billsAutomationImage',
+      art: 'bills',
+      accentColour: '#4f46e5',
+      accentColourDark: '#a5b4fc',
     },
     {
       id: 'workflow-automation',
