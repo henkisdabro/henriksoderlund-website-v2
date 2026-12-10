@@ -61,9 +61,9 @@ const projects = await Promise.all(
 // breakpoint, full card width below it. Without this the srcset assumes the
 // 1200px default and a 446px frame downloads the 1200w file.
 const FEATURED_SIZES = '(min-width: 880px) 446px, (min-width: 800px) calc(56vw - 46px), calc(100vw - 69px)';
-// The leading card is a recording, which fills a 1280x900 first viewport on
-// its own (the second card starts at y=1052). That second card still loads
-// eagerly, as it is one short scroll away; the rest wait until they near the screen.
+// The leading card is a recording, which fills the first screen on its own.
+// The second card still loads eagerly, as it is one short scroll away; the
+// rest wait until they near the screen.
 const EAGER_CARDS = 2;
 
 const PERSON = { '@id': 'https://www.henriksoderlund.com/#person' };

@@ -23,7 +23,6 @@ const sceneAttrs = (i: number) => ({
   style: `--ba-delay: ${i * SCENE_SECONDS - LOOP_SECONDS}s`,
 });
 
-
 // The bill as the AI model and the second check see it.
 const VALUE_RIGHT = 218;
 const details = [
@@ -257,14 +256,12 @@ const summary = [
 
 .ba-app,
 .ba-strong {
-  font-size: 12.5px;
   font-weight: 700;
   fill: var(--color-text-heading);
 }
 
-.ba-strong {
-  font-size: 11.5px;
-}
+.ba-app { font-size: 12.5px; }
+.ba-strong { font-size: 11.5px; }
 
 .ba-small {
   font-size: 10.5px;
@@ -292,10 +289,13 @@ const summary = [
 .ba-tick,
 .ba-spin {
   fill: none;
-  stroke: var(--color-text-muted);
-  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.ba-icon {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
 }
 
 .ba-icon--accent { stroke: var(--card-accent); }
@@ -489,12 +489,20 @@ const summary = [
     animation-delay: var(--ba-delay, 0s);
   }
 
+  .ba-push,
+  .ba-in-1,
+  .ba-in-2,
+  .ba-in-3,
+  .ba-ripple {
+    animation-timing-function: ease-out;
+  }
+
   .ba-scene { animation-name: ba-scene; }
-  .ba-push { animation-name: ba-push; animation-timing-function: ease-out; }
-  .ba-in-1 { animation-name: ba-in-1; animation-timing-function: ease-out; }
-  .ba-in-2 { animation-name: ba-in-2; animation-timing-function: ease-out; }
-  .ba-in-3 { animation-name: ba-in-3; animation-timing-function: ease-out; }
-  .ba-ripple { animation-name: ba-tap; animation-timing-function: ease-out; }
+  .ba-push { animation-name: ba-push; }
+  .ba-in-1 { animation-name: ba-in-1; }
+  .ba-in-2 { animation-name: ba-in-2; }
+  .ba-in-3 { animation-name: ba-in-3; }
+  .ba-ripple { animation-name: ba-tap; }
   .ba-before-tap { animation-name: ba-before-tap; }
   .ba-after-tap { animation-name: ba-after-tap; }
 
