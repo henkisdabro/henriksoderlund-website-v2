@@ -485,7 +485,11 @@ const summary = [
   .ba-ripple,
   .ba-before-tap,
   .ba-after-tap {
-    animation: 27s linear infinite;
+    /* Longhands on purpose: the production CSS minifier rewrites a shorthand
+       with no animation name to `animation: none`, which drops the duration. */
+    animation-duration: 27s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
     animation-delay: var(--ba-delay, 0s);
   }
 
