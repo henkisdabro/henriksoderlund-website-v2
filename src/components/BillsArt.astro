@@ -1,82 +1,228 @@
 ---
-// Illustration for the bills automation build: the approval card as it sits on
-// the phone, with one plain line beneath it saying what is happening. The bill
-// shows bars in place of values - no supplier, amount or account, by design.
-const LOOP_SECONDS = 10; // five equal steps; the CSS below carries the same 10s
+// Illustration for the bills automation build: one bill followed through the
+// interfaces it passes - the inbox, the AI model, the second check, the
+// Telegram approval card, the Notion register and the Sunday summary - one
+// scene at a time in the same window. Bills show bars in place of values: no
+// supplier, amount or account appears, by design.
+const SCENE_SECONDS = 4.5;
 
-const captions = [
-  'A bill arrives by email',
-  'AI reads the details',
-  'A second check, with no AI',
-  'You approve with one tap',
-  'Filed, and in the register',
+// `icon` is a 14x14 outline drawn in the window's title bar.
+const scenes = [
+  { app: 'Gmail', note: 'Inbox', caption: 'A bill arrives by email', tone: 'mail', icon: 'M0 1.5h14v11h-14z M0 1.5l7 6l7-6' },
+  { app: 'AI model', note: 'Claude Haiku', caption: 'AI reads the details', tone: 'plain', icon: 'M2 4h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z M7 4v-3 M4.5 8.5h.01 M9.5 8.5h.01' },
+  { app: 'Second check', note: 'no AI', caption: 'A second check, with no AI', tone: 'plain', icon: 'M1 3.5l2 2l3-3.5 M8 3.5h6 M1 10l2 2l3-3.5 M8 10h6' },
+  { app: 'Telegram', note: 'Bills bot', caption: 'You approve with one tap', tone: 'chat', icon: 'M0.5 6.5l13-5.5l-4 12l-3-5z M6.5 8l7-7' },
+  { app: 'Notion', note: 'Bills register', caption: 'Filed, and in the register', tone: 'plain', icon: 'M0 1.5h14v11h-14z M0 5.5h14 M5 1.5v11' },
+  { app: 'Gmail', note: 'Sunday summary', caption: 'A summary every Sunday', tone: 'mail', icon: 'M0 1.5h14v11h-14z M0 1.5l7 6l7-6' },
 ];
-// The step shown when nothing moves (reduced motion): the person's own part.
-const STILL_STEP = 3;
-const trackX = (i: number) => 114 + i * 44;
+// The scene shown when nothing moves (reduced motion): the person's own part.
+const STILL_SCENE = 3;
+const LOOP_SECONDS = scenes.length * SCENE_SECONDS; // the CSS below carries the same 27s
 
-const VALUE_RIGHT = 308;
+// A negative delay starts an animation part-way through its loop, so every
+// scene's keyframes can be written as if that scene came first.
+const sceneAttrs = (i: number) => ({
+  class: `ba-scene${i === STILL_SCENE ? ' ba-scene--still' : ''}`,
+  style: `--ba-delay: ${i * SCENE_SECONDS - LOOP_SECONDS}s`,
+});
+const trackX = (i: number) => 110 + i * 38;
+
+// The bill as the AI model and the second check see it.
+const VALUE_RIGHT = 218;
 const details = [
-  { y: 154, label: 'Amount due', value: 44 },
-  { y: 176, label: 'Due date', value: 36 },
-  { y: 198, label: 'Bill number', value: 52 },
+  { y: 166, label: 'Amount due', value: 44 },
+  { y: 196, label: 'Due date', value: 36 },
+  { y: 226, label: 'Bill number', value: 52 },
 ].map((row) => ({ ...row, x: VALUE_RIGHT - row.value }));
+const readers = [
+  { scene: 1, state: 'read', note: 'reading the details' },
+  { scene: 2, state: 'ok', note: 'text and arithmetic' },
+];
 
-// A negative delay starts an animation part-way through its loop, so nothing
-// sits in its still state while it waits for its turn.
-const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
+const inboxRows = [176, 226, 276];
+const registerRows = [199, 237, 275, 313];
+const summary = [
+  { label: 'Needs attention', y: 114, mark: 'alert', rows: [200] },
+  { label: 'Due soon', y: 172, mark: 'due', rows: [220, 170] },
+  { label: 'Filed this week', y: 248, mark: 'done', rows: [210, 180, 230] },
+];
 ---
 
-<svg class="bills-art" viewBox="0 0 440 470" role="img" aria-label="The approval card on a phone. A bill arrives by email, AI reads the details, a second check with no AI confirms each one against the bill, and a person approves with one tap or chooses to fix a value, dispute or reject. The PDF is then filed and the register updated.">
-  <text class="ba-eyebrow" x="220" y="38" text-anchor="middle">A PERSON APPROVES EVERY BILL</text>
+<svg class="bills-art" viewBox="0 0 440 470" role="img" aria-label="The bills automation, one screen at a time. A bill arrives in the Gmail inbox with a PDF attached. An AI model reads the details, and a second check with no AI confirms each one against the bill. A Telegram message shows the checked bill with buttons to approve, fix a value, dispute or reject. One tap files the PDF and adds a row to the register in Notion, and a summary arrives by email every Sunday.">
+  <text class="ba-eyebrow" x="220" y="34" text-anchor="middle">A PERSON APPROVES EVERY BILL</text>
 
-  <rect class="ba-phone" x="102" y="58" width="236" height="296" rx="26" />
-  <rect class="ba-bar ba-bar--faint" x="202" y="69" width="36" height="4" rx="2" />
-  <text class="ba-title" x="118" y="97">Bill to approve</text>
+  <rect class="ba-window" x="44" y="52" width="352" height="312" rx="14" />
+  <line class="ba-rule" x1="44" y1="86" x2="396" y2="86" />
+  {scenes.map((_, i) => (
+    <rect class="ba-track" x={trackX(i)} y="420" width="30" height="4" rx="2" />
+  ))}
 
-  <g class="ba-sheet">
-    <rect class="ba-paper" x="118" y="108" width="204" height="112" rx="8" />
-    <rect class="ba-bar" x="132" y="121" width="64" height="7" rx="3.5" />
-    <rect class="ba-bar ba-bar--faint" x="132" y="133" width="40" height="4" rx="2" />
-    {details.map((row, i) => (
-      <g style={startAt(i * 0.25)}>
-        <text class="ba-small" x="132" y={row.y + 3.5}>{row.label}</text>
-        <rect class="ba-bar ba-bar--value" x={row.x} y={row.y - 3.5} width={row.value} height="7" rx="3.5" />
-        {['read', 'ok'].map((state) => (
-          <rect class={`ba-box ba-box--${state} ba-when-${state}`} x={row.x - 5} y={row.y - 9} width={row.value + 10} height="18" rx="3" />
-        ))}
+  {scenes.map((scene, i) => (
+    <g {...sceneAttrs(i)}>
+      <path class={`ba-icon ba-icon--${scene.tone}`} transform="translate(60 62)" d={scene.icon} />
+      <text class="ba-app" x="84" y="74">{scene.app}<tspan class="ba-small" dx="8">{scene.note}</tspan></text>
+      <text class="ba-caption" x="220" y="402" text-anchor="middle">{scene.caption}</text>
+      <rect class="ba-track ba-track--on" x={trackX(i)} y="420" width="30" height="4" rx="2" />
+    </g>
+  ))}
+
+  <!-- 1. Gmail: the bill arrives with its PDF attached -->
+  <g {...sceneAttrs(0)}>
+    <g class="ba-push" style="--ba-shift: -84px">
+      {inboxRows.map((y) => (
+        <g>
+          <line class="ba-rule" x1="60" y1={y} x2="380" y2={y} />
+          <rect class="ba-bar" x="78" y={y + 12} width="80" height="7" rx="3.5" />
+          <rect class="ba-bar ba-bar--faint" x="78" y={y + 28} width="200" height="5" rx="2.5" />
+          <rect class="ba-bar ba-bar--faint" x="360" y={y + 13} width="20" height="5" rx="2.5" />
+        </g>
+      ))}
+    </g>
+    <g class="ba-in-1">
+      <rect class="ba-new" x="52" y="92" width="336" height="78" rx="8" />
+      <circle class="ba-dot" cx="66" cy="112" r="3.5" />
+      <text class="ba-strong" x="78" y="116">Supplier</text>
+      <text class="ba-small" x="380" y="116" text-anchor="end">now</text>
+      <text class="ba-status" x="78" y="134">Your bill is ready</text>
+    </g>
+    <g class="ba-in-2">
+      <rect class="ba-chip" x="78" y="144" width="88" height="20" rx="10" />
+      <path class="ba-icon ba-icon--accent" d="M88 151v6a2.5 2.5 0 0 0 5 0v-7a1.5 1.5 0 0 0-3 0v6.5" />
+      <text class="ba-small ba-small--strong" x="102" y="158">bill.pdf</text>
+    </g>
+  </g>
+
+  <!-- 2 and 3. The AI model reads the bill, then the second check confirms it -->
+  {readers.map(({ scene, state, note }) => (
+    <g {...sceneAttrs(scene)}>
+      <rect class="ba-paper" x="62" y="100" width="170" height="180" rx="8" />
+      <rect class="ba-bar" x="76" y="116" width="70" height="8" rx="4" />
+      <rect class="ba-bar ba-bar--faint" x="76" y="130" width="44" height="5" rx="2.5" />
+      {details.map((row, i) => (
+        <g>
+          <text class="ba-small" x="76" y={row.y + 3.5}>{row.label}</text>
+          <rect class="ba-bar ba-bar--value" x={row.x} y={row.y - 3.5} width={row.value} height="7" rx="3.5" />
+          {state === 'ok' && <rect class="ba-box ba-box--read" x={row.x - 5} y={row.y - 9} width={row.value + 10} height="18" rx="3" />}
+          <rect class={`ba-box ba-box--${state} ba-in-${i + 1}`} x={row.x - 5} y={row.y - 9} width={row.value + 10} height="18" rx="3" />
+        </g>
+      ))}
+      {state === 'read' ? (
+        <g transform="translate(314 178)">
+          <circle class="ba-spin" r="46" />
+          <rect class="ba-bot" x="-26" y="-18" width="52" height="40" rx="11" />
+          <path class="ba-bot" d="M0 -18v-9 M-7 11h14 M-32 -2v8 M32 -2v8" />
+          <circle class="ba-bot-fill" cy="-30" r="3" />
+          <circle class="ba-bot-fill" cx="-10" r="3.5" />
+          <circle class="ba-bot-fill" cx="10" r="3.5" />
+        </g>
+      ) : (
+        <g transform="translate(314 178)">
+          <rect class="ba-bot" x="-26" y="-32" width="52" height="64" rx="9" />
+          {[-16, 0, 16].map((y, i) => (
+            <g>
+              <path class="ba-bot" d={`M4 ${y}h12`} />
+              <path class={`ba-tick ba-in-${i + 1}`} d={`M-16 ${y} l3 3 l6 -7`} />
+            </g>
+          ))}
+        </g>
+      )}
+      <text class="ba-small" x="314" y="250" text-anchor="middle">{note}</text>
+      {state === 'ok' && (
+        <g class="ba-in-3">
+          <path class="ba-tick" d="M63 310 l3 3 l6 -7" />
+          <text class="ba-status" x="80" y="314">Checked against the bill</text>
+        </g>
+      )}
+    </g>
+  ))}
+
+  <!-- 4. Telegram: the checked bill, with the buttons to decide -->
+  <g {...sceneAttrs(3)}>
+    <g class="ba-in-1">
+      <rect class="ba-paper" x="60" y="98" width="240" height="128" rx="12" />
+      <rect class="ba-window" x="70" y="108" width="220" height="64" rx="6" />
+      <rect class="ba-bar" x="80" y="118" width="60" height="6" rx="3" />
+      {[{ y: 139, label: 50, value: 40 }, { y: 157, label: 38, value: 32 }].map((row) => (
+        <g>
+          <rect class="ba-bar ba-bar--faint" x="80" y={row.y - 2.5} width={row.label} height="5" rx="2.5" />
+          <rect class="ba-bar ba-bar--value" x={280 - row.value} y={row.y - 3} width={row.value} height="6" rx="3" />
+          <rect class="ba-box ba-box--ok" x={276 - row.value} y={row.y - 7} width={row.value + 8} height="14" rx="3" />
+        </g>
+      ))}
+      <text class="ba-strong" x="70" y="192">Bill to approve</text>
+      <path class="ba-tick" d="M71 206 l3 3 l6 -7" />
+      <text class="ba-status" x="87" y="210">Checked against the bill</text>
+    </g>
+    <g class="ba-in-2">
+      <g class="ba-before-tap">
+        <rect class="ba-button" x="60" y="234" width="240" height="32" rx="8" />
+        <text class="ba-button-label" x="180" y="254.5" text-anchor="middle">Approve</text>
+      </g>
+      <g class="ba-after-tap">
+        <rect class="ba-button ba-button--done" x="60" y="234" width="240" height="32" rx="8" />
+        <text class="ba-button-label ba-button-label--done" x="174" y="254.5" text-anchor="middle">Approved</text>
+        <path class="ba-tick ba-tick--done" d="M211 250 l3 3 l6 -7" />
+      </g>
+      <circle class="ba-ripple" cx="180" cy="250" r="28" />
+      {[{ label: 'Fix a value', x: 60, width: 92 }, { label: 'Dispute', x: 158, width: 72 }, { label: 'Reject', x: 236, width: 64 }].map((choice) => (
+        <g>
+          <rect class="ba-choice" x={choice.x} y="272" width={choice.width} height="28" rx="8" />
+          <text class="ba-small ba-small--strong" x={choice.x + choice.width / 2} y="290" text-anchor="middle">{choice.label}</text>
+        </g>
+      ))}
+    </g>
+    <rect class="ba-choice" x="60" y="322" width="320" height="28" rx="14" />
+    <rect class="ba-bar ba-bar--faint" x="76" y="333.5" width="56" height="5" rx="2.5" />
+  </g>
+
+  <!-- 5. Notion: the new row in the register -->
+  <g {...sceneAttrs(4)}>
+    <text class="ba-strong" x="60" y="112">Bills register</text>
+    {[['Bill', 60], ['Due date', 176], ['Status', 246], ['PDF', 344]].map(([heading, x]) => (
+      <text class="ba-small" x={x} y="134">{heading}</text>
+    ))}
+    <line class="ba-rule" x1="60" y1="142" x2="380" y2="142" />
+    <g class="ba-push" style="--ba-shift: -38px">
+      {registerRows.map((y) => (
+        <g>
+          <rect class="ba-bar ba-bar--faint" x="60" y={y - 3.5} width="80" height="7" rx="3.5" />
+          <rect class="ba-bar ba-bar--faint" x="176" y={y - 3} width="44" height="6" rx="3" />
+          <rect class="ba-bar ba-bar--faint" x="246" y={y - 9} width="70" height="18" rx="9" />
+          <rect class="ba-bar ba-bar--faint" x="344" y={y - 6} width="10" height="13" rx="2" />
+        </g>
+      ))}
+    </g>
+    <g class="ba-in-1">
+      <rect class="ba-new" x="52" y="144" width="336" height="34" rx="6" />
+      <rect class="ba-bar ba-bar--value" x="60" y="157.5" width="90" height="7" rx="3.5" />
+      <rect class="ba-bar ba-bar--value" x="176" y="158" width="44" height="6" rx="3" />
+      <path class="ba-icon ba-icon--accent" d="M344 155h6l4 4v9h-10z M350 155v4h4" />
+    </g>
+    <g class="ba-in-2">
+      <rect class="ba-pill" x="246" y="152" width="70" height="18" rx="9" />
+      <text class="ba-pill-label" x="281" y="164.5" text-anchor="middle">Approved</text>
+    </g>
+  </g>
+
+  <!-- 6. Gmail: the Sunday summary -->
+  <g {...sceneAttrs(5)}>
+    {summary.map((section, i) => (
+      <g class={`ba-in-${i + 1}`}>
+        <text class="ba-strong" x="60" y={section.y}>{section.label}</text>
+        {section.rows.map((width, row) => {
+          const y = section.y + 18 + row * 18;
+          return (
+            <g>
+              {section.mark === 'done'
+                ? <path class="ba-tick" d={`M61 ${y} l3 3 l6 -7`} />
+                : <circle class={`ba-mark ba-mark--${section.mark}`} cx="65" cy={y} r="3.5" />}
+              <rect class="ba-bar ba-bar--faint" x="80" y={y - 3.5} width={width} height="7" rx="3.5" />
+            </g>
+          );
+        })}
       </g>
     ))}
   </g>
-
-  <text class="ba-status ba-when-read" x="118" y="243">AI has read the details</text>
-  <g class="ba-when-ok">
-    <path class="ba-tick" d="M119 239 l3 3 l6 -7" />
-    <text class="ba-status" x="136" y="243">Checked against the bill</text>
-  </g>
-
-  <g class="ba-approve">
-    <rect class="ba-button" x="118" y="258" width="204" height="38" rx="10" />
-    <text class="ba-button-label" x="220" y="282" text-anchor="middle">Approve</text>
-    <text class="ba-small" x="220" y="324" text-anchor="middle">Fix a value · Dispute · Reject</text>
-  </g>
-  <g class="ba-filed">
-    <rect class="ba-button ba-button--done" x="118" y="258" width="204" height="38" rx="10" />
-    <text class="ba-button-label ba-button-label--done" x="212" y="282" text-anchor="middle">Filed</text>
-    <path class="ba-tick ba-tick--done" d="M240 277 l3 3 l6 -7" />
-    <text class="ba-small" x="220" y="324" text-anchor="middle">PDF filed · Register updated</text>
-  </g>
-  <circle class="ba-ripple" cx="220" cy="277" r="30" />
-
-  {captions.map((_, i) => (
-    <rect class="ba-track" x={trackX(i)} y="416" width="36" height="4" rx="2" />
-  ))}
-  {captions.map((caption, i) => (
-    <g class={`ba-step${i === STILL_STEP ? ' ba-step--still' : ''}`} style={startAt(i * 2)}>
-      <text class="ba-caption" x="220" y="398" text-anchor="middle">{caption}</text>
-      <rect class="ba-track ba-track--on" x={trackX(i)} y="416" width="36" height="4" rx="2" />
-    </g>
-  ))}
 </svg>
 
 <style is:global>
@@ -95,16 +241,14 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
   fill: var(--color-text-muted);
 }
 
-.ba-phone {
+.ba-window {
   fill: var(--color-bg-primary);
   stroke: var(--color-border-primary);
   stroke-width: 1.5;
 }
 
-.ba-title {
-  font-size: 12.5px;
-  font-weight: 700;
-  fill: var(--color-text-heading);
+.ba-rule {
+  stroke: var(--color-border-primary);
 }
 
 .ba-paper {
@@ -112,9 +256,78 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
   stroke: var(--color-border-primary);
 }
 
+.ba-app,
+.ba-strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--color-text-heading);
+}
+
+.ba-strong {
+  font-size: 11.5px;
+}
+
 .ba-small {
   font-size: 10.5px;
+  font-weight: 400;
   fill: var(--color-text-muted);
+}
+
+.ba-small--strong {
+  fill: var(--color-text-heading);
+}
+
+.ba-status {
+  font-size: 11px;
+  fill: var(--color-text-secondary);
+}
+
+.ba-caption {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text-heading);
+}
+
+.ba-icon,
+.ba-bot,
+.ba-tick,
+.ba-spin {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The title-bar icon takes a hint of its app's own colour. */
+.ba-icon--mail { stroke: #ea4335; }
+.ba-icon--chat { stroke: #2aabee; }
+.ba-icon--accent { stroke: var(--card-accent); }
+
+.ba-bot {
+  stroke: var(--color-text-heading);
+  stroke-width: 2;
+}
+
+.ba-bot-fill {
+  fill: var(--color-text-heading);
+}
+
+.ba-spin {
+  stroke: var(--card-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 70 219;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ba-tick {
+  stroke: var(--color-success-icon);
+  stroke-width: 2;
+}
+
+.ba-tick--done {
+  stroke: var(--card-accent);
 }
 
 .ba-bar {
@@ -147,17 +360,19 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
   stroke: var(--card-accent);
 }
 
-.ba-status {
-  font-size: 11px;
-  fill: var(--color-text-secondary);
+/* The row or message that has just arrived. */
+.ba-new {
+  fill: color-mix(in srgb, var(--card-accent) 10%, transparent);
 }
 
-.ba-tick {
-  fill: none;
-  stroke: var(--color-success-icon);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.ba-dot {
+  fill: var(--card-accent);
+}
+
+.ba-chip {
+  fill: var(--color-bg-primary);
+  stroke: var(--card-accent);
+  stroke-width: 1.25;
 }
 
 .ba-button {
@@ -165,7 +380,7 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
 }
 
 .ba-button-label {
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 700;
   fill: var(--color-bg-primary);
 }
@@ -180,8 +395,9 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
   fill: var(--card-accent);
 }
 
-.ba-tick--done {
-  stroke: var(--card-accent);
+.ba-choice {
+  fill: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+  stroke: var(--color-border-primary);
 }
 
 .ba-ripple {
@@ -190,10 +406,24 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
   transform-origin: center;
 }
 
-.ba-caption {
-  font-size: 15px;
-  font-weight: 700;
-  fill: var(--color-text-heading);
+.ba-pill {
+  fill: color-mix(in srgb, var(--color-success-icon) 16%, transparent);
+}
+
+.ba-pill-label {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--color-success-icon);
+}
+
+.ba-mark--alert {
+  fill: #d9a400;
+}
+
+.ba-mark--due {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
 }
 
 .ba-track {
@@ -206,82 +436,92 @@ const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
   opacity: 1;
 }
 
-/* The still state: the checked bill, ready to approve, with every choice shown. */
-.ba-when-read,
-.ba-filed,
-.ba-ripple,
-.ba-step {
+/* The still state: the Telegram card, checked and waiting for the tap. */
+.ba-scene,
+.ba-after-tap,
+.ba-ripple {
   opacity: 0;
 }
 
-.ba-step--still {
+.ba-scene--still {
   opacity: 1;
 }
 
-/* One bill runs through the five steps every 10 seconds, two seconds a step:
-   the line under the phone names the step while the card shows it. */
+/* One bill runs through the six scenes every 27 seconds, 4.5 seconds a scene.
+   Each scene's own delay shifts its keyframes, so they are all written as if
+   the scene ran first: it fills the first sixth of the loop. */
 @media (prefers-reduced-motion: no-preference) {
-  .ba-sheet,
-  .ba-when-read,
-  .ba-when-ok,
+  .ba-scene,
+  .ba-push,
+  .ba-in-1,
+  .ba-in-2,
+  .ba-in-3,
   .ba-ripple,
-  .ba-approve,
-  .ba-filed,
-  .ba-step {
-    animation: 10s linear infinite;
+  .ba-before-tap,
+  .ba-after-tap {
+    animation: 27s linear infinite;
     animation-delay: var(--ba-delay, 0s);
   }
 
-  .ba-sheet { animation-name: ba-arrive; animation-timing-function: ease-out; }
-  .ba-when-read { animation-name: ba-read; }
-  .ba-when-ok { animation-name: ba-ok; }
+  .ba-scene { animation-name: ba-scene; }
+  .ba-push { animation-name: ba-push; animation-timing-function: ease-out; }
+  .ba-in-1 { animation-name: ba-in-1; animation-timing-function: ease-out; }
+  .ba-in-2 { animation-name: ba-in-2; animation-timing-function: ease-out; }
+  .ba-in-3 { animation-name: ba-in-3; animation-timing-function: ease-out; }
   .ba-ripple { animation-name: ba-tap; animation-timing-function: ease-out; }
-  .ba-approve { animation-name: ba-approve; }
-  .ba-filed { animation-name: ba-filed; }
-  .ba-step { animation-name: ba-say; }
+  .ba-before-tap { animation-name: ba-before-tap; }
+  .ba-after-tap { animation-name: ba-after-tap; }
+
+  .ba-spin {
+    animation: ba-spin 1.8s linear infinite;
+  }
 }
 
-@keyframes ba-say {
+@keyframes ba-scene {
   0% { opacity: 0; }
-  2%, 18% { opacity: 1; }
-  20%, 100% { opacity: 0; }
+  1.5%, 15.4% { opacity: 1; }
+  16.6%, 100% { opacity: 0; }
 }
 
-@keyframes ba-arrive {
-  0% { opacity: 0; transform: translateY(-8px); }
-  6%, 95% { opacity: 1; transform: none; }
-  100% { opacity: 0; }
+/* What was already there moves down to make room for the new arrival. */
+@keyframes ba-push {
+  0%, 3% { transform: translateY(var(--ba-shift)); }
+  5.5%, 100% { transform: none; }
 }
 
-@keyframes ba-read {
-  0%, 21% { opacity: 0; }
-  24%, 39% { opacity: 1; }
-  42%, 100% { opacity: 0; }
+/* Three moments inside a scene, each about a second after the last. */
+@keyframes ba-in-1 {
+  0%, 3% { opacity: 0; transform: translateY(-6px); }
+  5.5%, 100% { opacity: 1; transform: none; }
 }
 
-@keyframes ba-ok {
-  0%, 40% { opacity: 0; }
-  43%, 95% { opacity: 1; }
-  100% { opacity: 0; }
+@keyframes ba-in-2 {
+  0%, 6.5% { opacity: 0; transform: translateY(-6px); }
+  9%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes ba-in-3 {
+  0%, 9.5% { opacity: 0; transform: translateY(-6px); }
+  12%, 100% { opacity: 1; transform: none; }
 }
 
 @keyframes ba-tap {
-  0%, 66% { opacity: 0; transform: scale(0.2); }
-  68% { opacity: 0.45; }
-  77%, 100% { opacity: 0; transform: scale(1); }
+  0%, 9.8% { opacity: 0; transform: scale(0.2); }
+  10.5% { opacity: 0.45; }
+  12.8%, 100% { opacity: 0; transform: scale(1); }
 }
 
-/* Approve stays dim until the second check is done. */
-@keyframes ba-approve {
-  0%, 40% { opacity: 0.3; }
-  43%, 78% { opacity: 1; }
-  80%, 96% { opacity: 0; }
-  99%, 100% { opacity: 0.3; }
+@keyframes ba-before-tap {
+  0%, 11.6% { opacity: 1; }
+  12.2%, 100% { opacity: 0; }
 }
 
-@keyframes ba-filed {
-  0%, 78% { opacity: 0; }
-  80%, 96% { opacity: 1; }
-  99%, 100% { opacity: 0; }
+@keyframes ba-after-tap {
+  0%, 11.6% { opacity: 0; }
+  12.2%, 100% { opacity: 1; }
+}
+
+@keyframes ba-spin {
+  to { transform: rotate(360deg); }
 }
 </style>
