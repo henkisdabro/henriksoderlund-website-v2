@@ -33,6 +33,18 @@ export const buildsData = {
   title: 'What I Build',
   projects: [
     {
+      id: 'rotto-snorkel',
+      title: 'Rotto Snorkel',
+      url: ROTTOSNORKEL_URL,
+      type: 'Public Website',
+      tagline: 'Live traffic-light safety ratings for 36 snorkel spots and wrecks',
+      description: 'Live snorkelling guide for Rottnest Island. An interactive map rates every spot and wreck green, amber or red from live wind, wave and swell data, picks the best bet right now, and opens each spot with its readings and how to get in.',
+      tags: ['React', 'MapLibre GL', 'Cloudflare Workers', 'Live Weather API'],
+      image: 'rottoSnorkelImage',
+      video: 'rottoSnorkelVideo',
+      accentColour: '#0ea5e9',
+    },
+    {
       id: 'ascribe',
       title: 'ascribe',
       url: ASCRIBE_URL,
@@ -46,18 +58,6 @@ export const buildsData = {
       // signal ink on white, signal amber on the dark theme.
       accentColour: '#9e7b00',
       accentColourDark: '#f2c230',
-    },
-    {
-      id: 'rotto-snorkel',
-      title: 'Rotto Snorkel',
-      url: ROTTOSNORKEL_URL,
-      type: 'Public Website',
-      tagline: 'Live traffic-light safety ratings for 36 snorkel spots and wrecks',
-      description: 'Live snorkelling guide for Rottnest Island. An interactive map rates every spot and wreck green, amber or red from live wind, wave and swell data, picks the best bet right now, and opens each spot with its readings and how to get in.',
-      tags: ['React', 'MapLibre GL', 'Cloudflare Workers', 'Live Weather API'],
-      image: 'rottoSnorkelImage',
-      video: 'rottoSnorkelVideo',
-      accentColour: '#0ea5e9',
     },
     {
       id: 'bills-automation',
