@@ -1,89 +1,82 @@
 ---
-// Illustration for the bills automation build: the five steps a bill passes
-// through, beside the approval card as it reaches the phone. The bill is drawn
-// as bars only - no supplier, amount or account is shown, by design.
-const FIRST_ROW = 92;
-const ROW_GAP = 60;
-const STEP_SECONDS = 1.6;
+// Illustration for the bills automation build: the approval card as it sits on
+// the phone, with one plain line beneath it saying what is happening. The bill
+// shows bars in place of values - no supplier, amount or account, by design.
+const LOOP_SECONDS = 10; // five equal steps; the CSS below carries the same 10s
 
-const steps = [
-  { label: 'Bill arrives by email', note: 'checked every 5 minutes' },
-  { label: 'AI reads the values', note: 'a small, cheap model' },
-  { label: 'Second reader checks', note: 'no AI: text and arithmetic' },
-  { label: 'One tap on the phone', note: 'approve, fix or dispute' },
-  { label: 'Filed, in the register', note: 'PDF named, row written' },
-].map((step, i) => ({ ...step, y: FIRST_ROW + i * ROW_GAP }));
+const captions = [
+  'A bill arrives by email',
+  'AI reads the details',
+  'A second check, with no AI',
+  'You approve with one tap',
+  'Filed, and in the register',
+];
+// The step shown when nothing moves (reduced motion): the person's own part.
+const STILL_STEP = 3;
+const trackX = (i: number) => 114 + i * 44;
 
-// The values on the bill, each boxed once read and again once confirmed.
-const VALUE_RIGHT = 384;
-const values = [
-  { y: 136, label: 40, value: 38 },
-  { y: 160, label: 30, value: 30 },
-  { y: 184, label: 46, value: 46 },
+const VALUE_RIGHT = 308;
+const details = [
+  { y: 154, label: 'Amount due', value: 44 },
+  { y: 176, label: 'Due date', value: 36 },
+  { y: 198, label: 'Bill number', value: 52 },
 ].map((row) => ({ ...row, x: VALUE_RIGHT - row.value }));
 
-const tableRows = [
-  { y: 240, label: 44 },
-  { y: 259, label: 36 },
-  { y: 278, label: 50 },
-];
+// A negative delay starts an animation part-way through its loop, so nothing
+// sits in its still state while it waits for its turn.
+const startAt = (seconds: number) => `--ba-delay: ${seconds - LOOP_SECONDS}s`;
 ---
 
-<svg class="bills-art" viewBox="0 0 440 470" role="img" aria-label="Bills automation flow: a bill arrives by email, AI reads the values, a second reader with no AI checks them, one tap on the phone approves it, and the PDF is filed and written to the register. Pick-up to approval card takes about 14 seconds">
-  <text class="ba-eyebrow" x="28" y="40">EMAIL IN &#8594; ONE TAP &#8594; FILED</text>
+<svg class="bills-art" viewBox="0 0 440 470" role="img" aria-label="The approval card on a phone. A bill arrives by email, AI reads the details, a second check with no AI confirms each one against the bill, and a person approves with one tap or chooses to fix a value, dispute or reject. The PDF is then filed and the register updated.">
+  <text class="ba-eyebrow" x="220" y="38" text-anchor="middle">A PERSON APPROVES EVERY BILL</text>
 
-  {steps.map((step, i) => (
-    <g class="ba-step" style={`--ba-delay: ${i * STEP_SECONDS}s`}>
-      <text class="ba-num" x="28" y={step.y}>{i + 1}</text>
-      <text class="ba-label" x="48" y={step.y}>{step.label}</text>
-      <text class="ba-note" x="48" y={step.y + 17}>{step.note}</text>
-    </g>
-  ))}
-
-  <rect class="ba-phone" x="232" y="64" width="180" height="320" rx="24" />
-  <rect class="ba-bar ba-bar--faint" x="304" y="75" width="36" height="4" rx="2" />
+  <rect class="ba-phone" x="102" y="58" width="236" height="296" rx="26" />
+  <rect class="ba-bar ba-bar--faint" x="202" y="69" width="36" height="4" rx="2" />
+  <text class="ba-title" x="118" y="97">Bill to approve</text>
 
   <g class="ba-sheet">
-    <rect class="ba-paper" x="246" y="90" width="152" height="124" rx="6" />
-    <rect class="ba-bar" x="258" y="103" width="56" height="7" rx="3.5" />
-    <rect class="ba-bar ba-bar--faint" x="258" y="116" width="34" height="4" rx="2" />
-    {values.map((row, i) => (
-      <g style={`--ba-stagger: ${i * 0.25}s`}>
-        <rect class="ba-bar ba-bar--faint" x="258" y={row.y - 2.5} width={row.label} height="5" rx="2.5" />
+    <rect class="ba-paper" x="118" y="108" width="204" height="112" rx="8" />
+    <rect class="ba-bar" x="132" y="121" width="64" height="7" rx="3.5" />
+    <rect class="ba-bar ba-bar--faint" x="132" y="133" width="40" height="4" rx="2" />
+    {details.map((row, i) => (
+      <g style={startAt(i * 0.25)}>
+        <text class="ba-small" x="132" y={row.y + 3.5}>{row.label}</text>
         <rect class="ba-bar ba-bar--value" x={row.x} y={row.y - 3.5} width={row.value} height="7" rx="3.5" />
         {['read', 'ok'].map((state) => (
-          <rect class={`ba-box ba-box--${state}`} x={row.x - 5} y={row.y - 9} width={row.value + 10} height="18" rx="3" />
+          <rect class={`ba-box ba-box--${state} ba-when-${state}`} x={row.x - 5} y={row.y - 9} width={row.value + 10} height="18" rx="3" />
         ))}
       </g>
     ))}
   </g>
 
-  {tableRows.map((row, i) => (
-    <g style={`--ba-stagger: ${i * 0.25}s`}>
-      <rect class="ba-bar ba-bar--faint" x="246" y={row.y - 2.5} width={row.label} height="5" rx="2.5" />
-      <rect class="ba-bar ba-bar--value" x="306" y={row.y - 3} width="48" height="6" rx="3" />
-      <path class="ba-tick ba-tick--row" d={`M386 ${row.y} l3 3 l6 -7`} />
-    </g>
-  ))}
+  <text class="ba-status ba-when-read" x="118" y="243">AI has read the details</text>
+  <g class="ba-when-ok">
+    <path class="ba-tick" d="M119 239 l3 3 l6 -7" />
+    <text class="ba-status" x="136" y="243">Checked against the bill</text>
+  </g>
 
   <g class="ba-approve">
-    <rect class="ba-button" x="246" y="304" width="152" height="32" rx="9" />
-    <text class="ba-button-label" x="322" y="324.5" text-anchor="middle">Approve</text>
+    <rect class="ba-button" x="118" y="258" width="204" height="38" rx="10" />
+    <text class="ba-button-label" x="220" y="282" text-anchor="middle">Approve</text>
+    <text class="ba-small" x="220" y="324" text-anchor="middle">Fix a value · Dispute · Reject</text>
   </g>
   <g class="ba-filed">
-    <rect class="ba-button ba-button--done" x="246" y="304" width="152" height="32" rx="9" />
-    <text class="ba-button-label ba-button-label--done" x="316" y="324.5" text-anchor="middle">Filed</text>
-    <path class="ba-tick ba-tick--done" d="M340 320 l3 3 l6 -7" />
+    <rect class="ba-button ba-button--done" x="118" y="258" width="204" height="38" rx="10" />
+    <text class="ba-button-label ba-button-label--done" x="212" y="282" text-anchor="middle">Filed</text>
+    <path class="ba-tick ba-tick--done" d="M240 277 l3 3 l6 -7" />
+    <text class="ba-small" x="220" y="324" text-anchor="middle">PDF filed · Register updated</text>
   </g>
-  <circle class="ba-ripple" cx="322" cy="320" r="26" />
+  <circle class="ba-ripple" cx="220" cy="277" r="30" />
 
-  {[246, 299, 352].map((x) => (
-    <rect class="ba-ghost" x={x} y="345" width="46" height="20" rx="10" />
+  {captions.map((_, i) => (
+    <rect class="ba-track" x={trackX(i)} y="416" width="36" height="4" rx="2" />
   ))}
-
-  <rect class="ba-result" x="28" y="404" width="384" height="46" rx="10" />
-  <text class="ba-result-label" x="48" y="431">Pick-up to approval card</text>
-  <text class="ba-result-figure" x="396" y="434" text-anchor="end">about 14 s</text>
+  {captions.map((caption, i) => (
+    <g class={`ba-step${i === STILL_STEP ? ' ba-step--still' : ''}`} style={startAt(i * 2)}>
+      <text class="ba-caption" x="220" y="398" text-anchor="middle">{caption}</text>
+      <rect class="ba-track ba-track--on" x={trackX(i)} y="416" width="36" height="4" rx="2" />
+    </g>
+  ))}
 </svg>
 
 <style is:global>
@@ -102,33 +95,26 @@ const tableRows = [
   fill: var(--color-text-muted);
 }
 
-.ba-num {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  fill: var(--color-text-muted);
-}
-
-.ba-label {
-  font-size: 11.5px;
-  font-weight: 700;
-  fill: var(--color-text-heading);
-}
-
-.ba-note {
-  font-size: 10px;
-  fill: var(--color-text-tertiary);
-}
-
 .ba-phone {
   fill: var(--color-bg-primary);
   stroke: var(--color-border-primary);
   stroke-width: 1.5;
 }
 
+.ba-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--color-text-heading);
+}
+
 .ba-paper {
   fill: var(--color-bg-secondary);
   stroke: var(--color-border-primary);
+}
+
+.ba-small {
+  font-size: 10.5px;
+  fill: var(--color-text-muted);
 }
 
 .ba-bar {
@@ -145,7 +131,7 @@ const tableRows = [
   opacity: 0.75;
 }
 
-/* A value is boxed dashed amber when read, solid once the second reader
+/* A value is boxed dashed amber when read, solid once the second check
    confirms it - the same two states the real approval card draws. */
 .ba-box {
   fill: none;
@@ -155,11 +141,15 @@ const tableRows = [
 .ba-box--read {
   stroke: #d9a400;
   stroke-dasharray: 4 3;
-  opacity: 0;
 }
 
 .ba-box--ok {
   stroke: var(--card-accent);
+}
+
+.ba-status {
+  font-size: 11px;
+  fill: var(--color-text-secondary);
 }
 
 .ba-tick {
@@ -175,7 +165,7 @@ const tableRows = [
 }
 
 .ba-button-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   fill: var(--color-bg-primary);
 }
@@ -194,100 +184,104 @@ const tableRows = [
   stroke: var(--card-accent);
 }
 
-.ba-filed,
-.ba-ripple {
-  opacity: 0;
-}
-
 .ba-ripple {
   fill: var(--color-bg-primary);
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.ba-ghost {
-  fill: none;
-  stroke: var(--color-border-primary);
-  stroke-width: 1.5;
-}
-
-.ba-result {
-  fill: color-mix(in srgb, var(--card-accent) 10%, transparent);
-  stroke: color-mix(in srgb, var(--card-accent) 45%, transparent);
-}
-
-.ba-result-label {
-  font-size: 11.5px;
-  fill: var(--color-text-muted);
-}
-
-.ba-result-figure {
-  font-size: 22px;
+.ba-caption {
+  font-size: 15px;
   font-weight: 700;
-  fill: var(--card-accent);
+  fill: var(--color-text-heading);
 }
 
-/* One bill runs through the five steps every 9 seconds: each step's number
-   lights in turn while the card on the phone shows what that step did. With
-   reduced motion the card rests on its checked, ready-to-approve state. */
+.ba-track {
+  fill: var(--color-text-muted);
+  opacity: 0.3;
+}
+
+.ba-track--on {
+  fill: var(--card-accent);
+  opacity: 1;
+}
+
+/* The still state: the checked bill, ready to approve, with every choice shown. */
+.ba-when-read,
+.ba-filed,
+.ba-ripple,
+.ba-step {
+  opacity: 0;
+}
+
+.ba-step--still {
+  opacity: 1;
+}
+
+/* One bill runs through the five steps every 10 seconds, two seconds a step:
+   the line under the phone names the step while the card shows it. */
 @media (prefers-reduced-motion: no-preference) {
-  .ba-num,
   .ba-sheet,
-  .ba-box,
-  .ba-tick--row,
+  .ba-when-read,
+  .ba-when-ok,
   .ba-ripple,
   .ba-approve,
-  .ba-filed {
-    animation: 9s linear infinite;
+  .ba-filed,
+  .ba-step {
+    animation: 10s linear infinite;
+    animation-delay: var(--ba-delay, 0s);
   }
 
-  .ba-num { animation-name: ba-lit; animation-delay: var(--ba-delay); }
   .ba-sheet { animation-name: ba-arrive; animation-timing-function: ease-out; }
-  .ba-box--read { animation-name: ba-read; animation-delay: var(--ba-stagger); }
-  .ba-box--ok, .ba-tick--row { animation-name: ba-ok; animation-delay: var(--ba-stagger); }
+  .ba-when-read { animation-name: ba-read; }
+  .ba-when-ok { animation-name: ba-ok; }
   .ba-ripple { animation-name: ba-tap; animation-timing-function: ease-out; }
   .ba-approve { animation-name: ba-approve; }
   .ba-filed { animation-name: ba-filed; }
+  .ba-step { animation-name: ba-say; }
 }
 
-@keyframes ba-lit {
-  0%, 16% { fill: var(--card-accent); }
-  19%, 100% { fill: var(--color-text-muted); }
+@keyframes ba-say {
+  0% { opacity: 0; }
+  2%, 18% { opacity: 1; }
+  20%, 100% { opacity: 0; }
 }
 
 @keyframes ba-arrive {
   0% { opacity: 0; transform: translateY(-8px); }
-  7%, 94% { opacity: 1; transform: none; }
+  6%, 95% { opacity: 1; transform: none; }
   100% { opacity: 0; }
 }
 
 @keyframes ba-read {
-  0%, 18% { opacity: 0; }
-  21%, 36% { opacity: 1; }
-  39%, 100% { opacity: 0; }
+  0%, 21% { opacity: 0; }
+  24%, 39% { opacity: 1; }
+  42%, 100% { opacity: 0; }
 }
 
 @keyframes ba-ok {
-  0%, 36% { opacity: 0; }
-  39%, 92% { opacity: 1; }
-  96%, 100% { opacity: 0; }
+  0%, 40% { opacity: 0; }
+  43%, 95% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes ba-tap {
-  0%, 55% { opacity: 0; transform: scale(0.2); }
-  57% { opacity: 0.45; }
-  66%, 100% { opacity: 0; transform: scale(1); }
+  0%, 66% { opacity: 0; transform: scale(0.2); }
+  68% { opacity: 0.45; }
+  77%, 100% { opacity: 0; transform: scale(1); }
 }
 
+/* Approve stays dim until the second check is done. */
 @keyframes ba-approve {
-  0%, 68% { opacity: 1; }
-  71%, 92% { opacity: 0; }
-  96%, 100% { opacity: 1; }
+  0%, 40% { opacity: 0.3; }
+  43%, 78% { opacity: 1; }
+  80%, 96% { opacity: 0; }
+  99%, 100% { opacity: 0.3; }
 }
 
 @keyframes ba-filed {
-  0%, 68% { opacity: 0; }
-  71%, 92% { opacity: 1; }
-  96%, 100% { opacity: 0; }
+  0%, 78% { opacity: 0; }
+  80%, 96% { opacity: 1; }
+  99%, 100% { opacity: 0; }
 }
 </style>

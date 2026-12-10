@@ -62,9 +62,9 @@ export const buildsData = {
     {
       id: 'bills-automation',
       title: 'Bills Automation',
-      type: 'Automation · Human Approval',
-      tagline: 'Bills that file themselves after one tap on the phone',
-      description: 'Paying household bills is the same job as paying supplier invoices by hand. Each bill that arrives by email is read by a small AI model, checked by a second reader with no AI in it, and sent to my phone as an approval card. One tap files the PDF under a standard name and writes the register row. 77 bills and receipts handled; across 2,337 test re-reads, the 2 that differed were both refused by the second reader.',
+      type: 'Human-in-the-Loop AI',
+      tagline: 'AI reads each bill. A person approves it with one tap.',
+      description: 'Every bill that arrives by email is read by AI, then checked a second time with no AI involved. It waits on my phone as a card that shows the bill with each detail marked. One tap files the PDF and writes the register row; if something looks wrong, I can fix a value, dispute it or reject it. Nothing is filed without that tap. 77 bills and receipts handled - the same job as supplier invoices in a business.',
       tags: ['n8n', 'Claude Haiku', 'Postgres', 'Telegram', 'Notion'],
       image: 'billsAutomationImage',
       art: 'bills',
