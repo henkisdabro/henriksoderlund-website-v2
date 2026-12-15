@@ -18,13 +18,13 @@ export interface Build {
   /** Recording that fades in over the screenshot while the card is hovered. */
   hoverVideo?: string;
   /** Drawn illustration shown in place of a screenshot on /builds. */
-  art?: 'workflow' | 'bills';
+  art?: 'workflow' | 'bills' | 'brain';
   accentColour: string;
   accentColourDark?: string;
 }
 
 /** Ordered by strength of proof. The first FEATURED_COUNT render large on /builds. */
-export const FEATURED_COUNT = 5;
+export const FEATURED_COUNT = 6;
 
 /** How many lead builds the Expertise teaser shows. */
 export const TEASER_COUNT = 3;
@@ -96,6 +96,18 @@ export const buildsData = {
       hoverVideo: 'sandcastleKitStatusVideo',
       accentColour: '#b45309',
       accentColourDark: '#f59e0b',
+    },
+    {
+      id: 'brain',
+      title: 'The Brain',
+      type: 'Shared AI Memory · MCP Server',
+      tagline: 'One memory, in files you own. AI proposes, you apply.',
+      description: "Plain markdown pages in a private git repository, behind my own MCP server. Any assistant I connect, from any vendor, can read them and propose a change, but through the server only my sign-in can apply one. Where an assistant has its own copy of the files, that is a written rule, not a lock. Other vendors' assistants have read it; only Claude has written to it so far. If each of your AI tools remembers something different, you will recognise the problem.",
+      tags: ['MCP', 'Cloudflare Workers', 'Cloudflare Access', 'Markdown', 'Git'],
+      image: 'brainImage',
+      art: 'brain',
+      accentColour: '#be185d',
+      accentColourDark: '#f9a8d4',
     },
     {
       id: 'message-skill',
