@@ -31,7 +31,7 @@ Rate limiting is Cloudflare WAF dashboard configuration, not code - do not look 
 
 ## Deeper docs
 
-- `docs/LOCAL-WORKER-TESTING.md` - running the Worker locally to check redirects, headers or CSP. Four traps make the obvious approaches fail, including a dev-server dep-optimizer one that 500s every route; read it before improvising.
+- `docs/LOCAL-WORKER-TESTING.md` - running the Worker locally to check redirects, headers or CSP. Several traps make the obvious approaches fail; read it before improvising.
 - `docs/CONTENT-AND-SEO.md` - editing structured data, Open Graph, sitemap priorities, the llms.txt endpoints, or writing site copy.
 - `docs/DEPLOYMENT.md` - changing the CI workflow or the Cloudflare-side deployment setup.
 - `docs/LEAD-CAPTURE-TESTS.md` - touching the contact form, its email sending, a CTA or any dataLayer event. The suite gates deploys and fails on GTM drift by design.

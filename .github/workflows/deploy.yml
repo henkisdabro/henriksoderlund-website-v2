@@ -210,11 +210,11 @@ jobs:
             echo "OK: CSP nonce issued and injected into script tags"
           fi
 
-          # Fou Analytics' anti-adblock scripts need eval(); see src/worker.ts.
+          # GTM runs Custom JavaScript variables through eval(); see src/worker.ts.
           if grep -i '^content-security-policy:' "$hdrs" | grep -q "unsafe-eval"; then
             echo "OK: CSP retains 'unsafe-eval'"
           else
-            echo "::error::FAIL: CSP lost 'unsafe-eval' - Fou Analytics will break"
+            echo "::error::FAIL: CSP lost 'unsafe-eval' - GTM Custom JavaScript variables will break"
             failed=1
           fi
 

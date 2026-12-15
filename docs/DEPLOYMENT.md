@@ -137,14 +137,11 @@ If you see duplicate deployments or build conflicts:
 
 ### File Verification Errors
 
-The workflow verifies these files exist in build output:
+`pnpm run build` ends with `scripts/verify-build.mjs`, which checks that the pages, the text
+endpoints, the sitemaps and the server files exist under `dist/` and are not empty. The lists are at
+the top of that script.
 
-- `dist/expertise.md`
-- `dist/work-experience.md`
-- `dist/consultancy.md`
-- `dist/index.html.md`
-
-If verification fails, check the `.md.ts` endpoint files in `src/pages/`.
+If a `.md` endpoint fails, check the `.md.ts` endpoint files in `src/pages/`.
 
 ## Monitoring
 
@@ -152,7 +149,7 @@ If verification fails, check the `.md.ts` endpoint files in `src/pages/`.
 
 - View workflow runs in the "Actions" tab
 - Each run shows detailed build logs
-- Deployment summaries include file sizes and URLs
+- The deployment summary lists the live page URLs
 
 ### Cloudflare Dashboard
 

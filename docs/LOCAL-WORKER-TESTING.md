@@ -1,6 +1,6 @@
 # Local Worker testing
 
-`astro dev` never runs `src/worker.ts`, so redirects, security headers, and the CSP cannot be checked there. Testing them locally means running the built bundle under Wrangler, and three separate traps make the obvious approaches fail. A fourth trap takes down `astro dev` itself. Follow this rather than improvising.
+`astro dev` never runs `src/worker.ts`, so redirects, security headers, and the CSP cannot be checked there. Testing them locally means running the built bundle under Wrangler, and three separate traps (sections 1 to 3) make the obvious approaches fail. Sections 0 and 4 cover `astro dev` itself; the fault in section 4 is fixed upstream. Follow this rather than improvising.
 
 ## 0. `astro dev` is a background daemon since Astro 7
 
