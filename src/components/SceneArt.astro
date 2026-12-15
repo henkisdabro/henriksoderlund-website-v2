@@ -1,0 +1,332 @@
+---
+// Frame shared by the drawn illustrations on /builds that follow one thing
+// through six interfaces: a route with a stop per scene, above one window that
+// shows a scene at a time. The slot draws what is inside the window, each scene
+// in a <g {...sceneAttrs(i)}>.
+import { sceneAttrs, type Scene } from '../utils/sceneArt';
+
+interface Props {
+  /** Class on the drawing, so a test or a style can single it out. */
+  name: string;
+  caption: string;
+  /** Describes the whole sequence for screen readers. */
+  label: string;
+  /** Six of them: the keyframes below give each a sixth of the loop. */
+  scenes: Scene[];
+  /** The scene where a person decides. It keeps its accent throughout, and is
+      the one shown when nothing moves (reduced motion). */
+  personScene: number;
+}
+
+const { name, caption, label, scenes, personScene } = Astro.props;
+const last = scenes.length - 1;
+// The route's stops sit inside the window's width, evenly spaced.
+const stopX = (i: number) => 58 + i * 64.8;
+---
+
+<svg class={`scene-art ${name}`} viewBox="0 0 440 470" role="img" aria-label={label} style={`--ba-rest: ${personScene / last}`}>
+  <text class="ba-caption" x="220" y="38" text-anchor="middle">{caption}</text>
+  <line class="ba-route" x1={stopX(0)} y1="76" x2={stopX(last)} y2="76" />
+  <line class="ba-route ba-progress" x1={stopX(0)} y1="76" x2={stopX(last)} y2="76" />
+  {scenes.map(({ step, icon }, i) => (
+    <g class={i === personScene ? 'ba-stop--person' : undefined} transform={`translate(${stopX(i)} 76)`}>
+      <circle class="ba-node" r="14" />
+      <path class="ba-icon" transform="translate(-7 -7)" d={icon} />
+      <text class="ba-step" text-anchor="middle" y="31">{step}</text>
+      <g {...sceneAttrs(i, i === personScene)}>
+        <circle class="ba-node ba-node--on" r="14" />
+        <path class="ba-icon ba-icon--on" transform="translate(-7 -7)" d={icon} />
+        <text class="ba-step ba-step--on" text-anchor="middle" y="31">{step}</text>
+      </g>
+    </g>
+  ))}
+
+  <g transform="translate(0 80)">
+    <rect class="ba-window" x="44" y="52" width="352" height="312" rx="14" />
+    <line class="ba-rule" x1="44" y1="86" x2="396" y2="86" />
+    {scenes.map((scene, i) => (
+      <g {...sceneAttrs(i, i === personScene)}>
+        <text class="ba-app" x="60" y="74">{scene.app}</text>
+        <text class="ba-status" x="380" y="74" text-anchor="end">{scene.note}</text>
+      </g>
+    ))}
+    <slot />
+  </g>
+</svg>
+
+<style is:global>
+.scene-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-code);
+  font-family: inherit;
+}
+
+.ba-window {
+  fill: var(--color-bg-primary);
+  stroke: var(--color-border-primary);
+  stroke-width: 1.5;
+}
+
+.ba-rule {
+  stroke: var(--color-border-primary);
+}
+
+.ba-paper {
+  fill: var(--color-bg-secondary);
+  stroke: var(--color-border-primary);
+}
+
+.ba-app,
+.ba-strong {
+  font-weight: 700;
+  fill: var(--color-text-heading);
+}
+
+.ba-app { font-size: 12.5px; }
+.ba-strong { font-size: 11.5px; }
+
+.ba-small {
+  font-size: 10.5px;
+  font-weight: 400;
+  fill: var(--color-text-muted);
+}
+
+.ba-small--strong {
+  fill: var(--color-text-heading);
+}
+
+.ba-status {
+  font-size: 11px;
+  fill: var(--color-text-secondary);
+}
+
+.ba-caption {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text-heading);
+}
+
+.ba-icon,
+.ba-tick {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ba-icon {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.ba-icon--accent { stroke: var(--card-accent); }
+
+.ba-tick {
+  stroke: var(--color-success-icon);
+  stroke-width: 2;
+}
+
+.ba-tick--done {
+  stroke: var(--card-accent);
+}
+
+.ba-bar {
+  fill: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+.ba-bar--faint {
+  opacity: 0.3;
+}
+
+.ba-bar--value {
+  fill: var(--color-text-heading);
+  opacity: 0.75;
+}
+
+/* The row or message that has just arrived. */
+.ba-new {
+  fill: color-mix(in srgb, var(--card-accent) 10%, transparent);
+}
+
+.ba-button {
+  fill: var(--card-accent);
+}
+
+.ba-button-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--color-bg-primary);
+}
+
+.ba-button--done {
+  fill: color-mix(in srgb, var(--card-accent) 10%, var(--color-bg-primary));
+  stroke: var(--card-accent);
+  stroke-width: 1.5;
+}
+
+.ba-button-label--done {
+  fill: var(--card-accent);
+}
+
+.ba-choice {
+  fill: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+  stroke: var(--color-border-primary);
+}
+
+.ba-ripple {
+  fill: var(--color-bg-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ba-pill {
+  fill: color-mix(in srgb, var(--color-success-icon) 16%, transparent);
+}
+
+.ba-pill-label {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--color-success-text);
+}
+
+/* The route: one quiet line with a stop for each step. */
+.ba-route {
+  stroke: color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+  stroke-width: 2;
+}
+
+.ba-node {
+  fill: var(--color-bg-primary);
+  stroke: var(--color-border-primary);
+  stroke-width: 1.5;
+}
+
+.ba-step {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* The stop whose screen is open below is filled in. */
+.ba-node--on {
+  fill: var(--card-accent);
+  stroke: var(--card-accent);
+}
+
+.ba-icon--on { stroke: var(--color-bg-primary); }
+.ba-step--on { fill: var(--color-text-heading); }
+
+/* The step where a person decides keeps its accent in every scene. */
+.ba-stop--person > .ba-node,
+.ba-stop--person > .ba-icon { stroke: var(--card-accent); }
+.ba-stop--person .ba-step { fill: var(--card-accent); }
+
+/* The line fills in behind each step; it rests at the person's one. */
+.ba-progress {
+  stroke: var(--card-accent);
+  transform-box: fill-box;
+  transform-origin: left;
+  transform: scaleX(var(--ba-rest));
+}
+
+/* The still state: the person's own scene, before any tap. */
+.ba-scene,
+.ba-after-tap,
+.ba-ripple {
+  opacity: 0;
+}
+
+.ba-scene--still {
+  opacity: 1;
+}
+
+/* The six scenes run every 27 seconds, 4.5 seconds a scene.
+   Each scene's own delay shifts its keyframes, so they are all written as if
+   the scene ran first: it fills the first sixth of the loop. */
+@media (prefers-reduced-motion: no-preference) {
+  .ba-scene,
+  .ba-in-1,
+  .ba-in-2,
+  .ba-in-3,
+  .ba-ripple,
+  .ba-before-tap,
+  .ba-after-tap {
+    /* Longhands on purpose: the production CSS minifier rewrites a shorthand
+       with no animation name to `animation: none`, which drops the duration. */
+    animation-duration: 27s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-delay: var(--ba-delay, 0s);
+  }
+
+  .ba-in-1,
+  .ba-in-2,
+  .ba-in-3,
+  .ba-ripple {
+    animation-timing-function: ease-out;
+  }
+
+  .ba-scene { animation-name: ba-scene; }
+  .ba-in-1 { animation-name: ba-in-1; }
+  .ba-in-2 { animation-name: ba-in-2; }
+  .ba-in-3 { animation-name: ba-in-3; }
+  .ba-ripple { animation-name: ba-tap; }
+  .ba-before-tap { animation-name: ba-before-tap; }
+  .ba-after-tap { animation-name: ba-after-tap; }
+
+  .ba-progress {
+    animation: ba-progress 27s ease-in-out infinite;
+  }
+
+  /* One step further at the end of each scene, as the window changes. */
+  @keyframes ba-progress {
+    0%, 13.6% { transform: scaleX(0); }
+    16.6%, 30.3% { transform: scaleX(0.2); }
+    33.3%, 47% { transform: scaleX(0.4); }
+    50%, 63.6% { transform: scaleX(0.6); }
+    66.6%, 80.3% { transform: scaleX(0.8); }
+    83.3%, 97% { transform: scaleX(1); }
+    100% { transform: scaleX(0); }
+  }
+
+  @keyframes ba-scene {
+    0% { opacity: 0; }
+    1.5%, 15.4% { opacity: 1; }
+    16.6%, 100% { opacity: 0; }
+  }
+
+  /* Three moments inside a scene, each about a second after the last. */
+  @keyframes ba-in-1 {
+    0%, 3% { opacity: 0; transform: translateY(-6px); }
+    5.5%, 100% { opacity: 1; transform: none; }
+  }
+
+  @keyframes ba-in-2 {
+    0%, 6.5% { opacity: 0; transform: translateY(-6px); }
+    9%, 100% { opacity: 1; transform: none; }
+  }
+
+  @keyframes ba-in-3 {
+    0%, 9.5% { opacity: 0; transform: translateY(-6px); }
+    12%, 100% { opacity: 1; transform: none; }
+  }
+
+  @keyframes ba-tap {
+    0%, 9.8% { opacity: 0; transform: scale(0.2); }
+    10.5% { opacity: 0.45; }
+    12.8%, 100% { opacity: 0; transform: scale(1); }
+  }
+
+  @keyframes ba-before-tap {
+    0%, 11.6% { opacity: 1; }
+    12.2%, 100% { opacity: 0; }
+  }
+
+  @keyframes ba-after-tap {
+    0%, 11.6% { opacity: 0; }
+    12.2%, 100% { opacity: 1; }
+  }
+}
+</style>
