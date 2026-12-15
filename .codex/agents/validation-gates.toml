@@ -59,11 +59,9 @@ When creating new tests:
 
 2. **Execute Validation**
    ```bash
-   # Example validation sequence (adapt based on project)
-   npm run lint
-   npm run typecheck
-   npm run test
-   npm run build
+   pnpm run lint
+   pnpm run build      # type check (astro check), build, then scripts/verify-build.mjs
+   pnpm run test:e2e   # lint, build, then the Playwright suite
    ```
 
 3. **Handle Failures**
@@ -83,38 +81,9 @@ When creating new tests:
    - Verify no regressions were introduced
    - Ensure all validation gates pass
 
-## Common Validation Commands by Language
-
-### JavaScript/TypeScript
-```bash
-npm run lint          # or: npx eslint .
-npm run typecheck     # or: npx tsc --noEmit
-npm run test         # or: npx jest
-npm run test:coverage # Check coverage
-npm run build        # Verify build
-```
-
-### Python
-```bash
-ruff check .         # Linting
-mypy .              # Type checking
-pytest              # Run tests
-pytest --cov        # With coverage
-python -m build     # Build check
-```
-
-### Go
-```bash
-go fmt ./...        # Format
-go vet ./...        # Linting
-go test ./...       # Run tests
-go build .          # Build validation
-```
-
 ## Quality Metrics to Track
 
 - Test success rate (must be 100%)
-- Code coverage (aim for >80%)
 - Linting warnings/errors (should be 0)
 - Build time (shouldn't increase significantly)
 - Test execution time (keep under reasonable limits)

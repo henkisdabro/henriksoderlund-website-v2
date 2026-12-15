@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "henriksoderlund-website",
-  "description": "Henrik Söderlund's personal website - Technology Leader & AI Innovator. Built with Astro 6, TypeScript, and deployed on Cloudflare Workers.",
+  "description": "Henrik Söderlund's personal website - Independent Technology Consultant. Built with Astro 7, TypeScript, and deployed on Cloudflare Workers.",
   "version": "3.0.0",
   "cloudflare": {
     "label": "henriksoderlund-website",

@@ -5,7 +5,7 @@ export const X_URL = 'https://x.com/henkis';
 export const CONTACT_EMAIL = 'admin@henriksoderlund.com';
 // Privacy and data-subject requests only. Deliberately not CONTACT_EMAIL:
 // that one is the business address in the schema.org nodes, llms.txt and
-// the contact form's Resend recipient.
+// the contact form's recipient.
 export const PRIVACY_EMAIL = 'privacy@henriksoderlund.com';
 export const ASCRIBE_URL = 'https://ascribe.to';
 export const ROTTOSNORKEL_URL = 'https://www.rottosnorkel.com';
