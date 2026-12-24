@@ -78,3 +78,19 @@ for (const viewport of [{ width: 667, height: 375 }, { width: 844, height: 390 }
     expect(inOverlay).toBeGreaterThanOrEqual(onCard);
   });
 }
+
+test('a half-width card downloads a picture close to its size', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/builds');
+  const picture = page.getByAltText('Performance Dashboards screenshot');
+  await picture.scrollIntoViewIfNeeded();
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.currentSrc)).not.toBe('');
+  // naturalWidth on the page is corrected for `sizes`; a bare copy gives the file's own.
+  const width = await picture.evaluate(async (img: HTMLImageElement) => {
+    const file = new Image();
+    file.src = img.currentSrc;
+    await file.decode();
+    return file.naturalWidth;
+  });
+  expect(width).toBe(640);
+});
