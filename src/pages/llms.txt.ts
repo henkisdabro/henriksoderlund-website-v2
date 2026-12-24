@@ -21,7 +21,7 @@ export const GET: APIRoute = ({ site }) => {
 
 ## Pages
 
-- [Home](${base}/index.html.md): Professional summary, background, and leadership philosophy
+- [Home](${base}/index.html.md): Professional summary and background
 - [Expertise](${base}/expertise.md): Technical skills, leadership, AI tooling, and advertising platforms
 - [Builds](${base}/builds.md): Products, client builds, and open source contributions
 - [Consultancy](${base}/consultancy.md): Service offerings, engagement models, ideal client profiles, and case study
