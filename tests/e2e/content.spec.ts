@@ -22,3 +22,21 @@ test('the Perth page links each thing it invites the reader to check', async ({ 
     ['Agency automation build', '/consultancy#case-study'],
   ]);
 });
+
+test('no skill on the expertise page is cut off on a 320px phone in the dark theme', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/expertise');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.evaluate(() => document.fonts.ready);
+  const overruns = await page.locator('.skill-line li').evaluateAll((items) =>
+    items.flatMap((item) => {
+      const text = document.createRange();
+      text.selectNodeContents(item);
+      const { right } = text.getBoundingClientRect();
+      const column = item.closest('.skill-row')!.getBoundingClientRect().right;
+      return right > column + 1 ? [`${item.textContent}: ${Math.round(right)} of ${Math.round(column)}`] : [];
+    })
+  );
+  expect(overruns).toEqual([]);
+});

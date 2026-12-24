@@ -170,7 +170,8 @@ const imageMap: Record<string, ImageMetadata> = {
 }
 
 .skill-line li:not(:last-child)::after {
-  content: '\00b7';
+  /* The zero-width space lets the line break after each dot. */
+  content: '\00b7\200b';
   margin: 0 0.5rem;
   color: var(--color-text-muted);
   font-weight: 400;
