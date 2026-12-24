@@ -7,17 +7,19 @@ const HTML = ['/', '/contact', '/does-not-exist'];
 const TEXT = ['/index.html.md', '/llms.txt'];
 
 for (const path of [...HTML, ...TEXT]) {
-  test(`${path} declares utf-8 and refuses framing`, async ({ request }) => {
+  test(`${path} declares utf-8, refuses framing and sets HSTS`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
     expect(headers['content-type']).toMatch(/;\s*charset=utf-8/i);
     expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains; preload');
   });
 }
 
 for (const path of HTML) {
-  test(`${path} CSP sets frame-ancestors 'none'`, async ({ request }) => {
+  test(`${path} CSP sets frame-ancestors 'none' and allows eval for GTM`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
     expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(headers['content-security-policy']).toContain("'unsafe-eval'");
   });
 }
 
