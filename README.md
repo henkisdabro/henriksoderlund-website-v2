@@ -33,7 +33,7 @@ flowchart TD
     T --> M["EMAIL binding: Cloudflare Email Service send_email"]
 ```
 
-Bindings in `wrangler.json`: `EMAIL` (`send_email`) and the `TURNSTILE_SITE_KEY` var. The Astro Cloudflare adapter adds the `ASSETS` and `IMAGES` bindings at build time. `scripts/patch-wrangler.mjs` adds `run_worker_first` to the built config so the Worker sees prerendered pages too.
+Bindings in `wrangler.json`: `EMAIL` (`send_email`) and the `TURNSTILE_SITE_KEY` var. The Astro Cloudflare adapter adds the `ASSETS` binding at build time. `scripts/patch-wrangler.mjs` adds `run_worker_first` to the built config so the Worker sees prerendered pages too.
 
 ### CI/CD
 

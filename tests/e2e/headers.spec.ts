@@ -30,6 +30,11 @@ for (const path of HTML) {
   });
 }
 
+test('/_image does not transform images on request', async ({ request }) => {
+  const response = await request.get('/_image?href=/og_image.png&w=101&h=51&f=webp');
+  expect(response.headers()['content-type']).not.toMatch(/^image\/webp/);
+});
+
 test('/ points agents at its plain-text versions', async ({ request }) => {
   const link = (await request.get('/')).headers()['link'];
   expect(link).toContain('</llms.txt>; rel="describedby"');

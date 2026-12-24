@@ -5,7 +5,9 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://www.henriksoderlund.com',
   output: 'server',
-  adapter: cloudflare(),
+  // Every image is resized at build time, so the Worker serves /_image
+  // untransformed and needs no Cloudflare Images binding.
+  adapter: cloudflare({ imageService: { build: 'cloudflare-binding', runtime: 'passthrough' } }),
   trailingSlash: 'never',
 
   integrations: [
@@ -41,10 +43,9 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
 
-  // `image.service` is not settable here: `cloudflare()` defaults its
-  // `imageService` option to `"cloudflare-binding"`, and that branch returns
-  // the workerd image service unconditionally, ignoring any user service. The
-  // built wrangler.json already carries the `IMAGES` binding.
+  // `image.service` is not settable here: with `cloudflare-binding` as the
+  // build service, the adapter returns its own build and runtime pair and
+  // ignores any user service.
   // `layout` + `responsiveStyles` make `<Image>` emit a srcset and the
   // matching sizing CSS.
   image: {
