@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures';
+import { CALENDLY_URL } from '../../src/data/links';
 
 test('the focus ring on the theme button is for the keyboard only', async ({ page }) => {
   await page.goto('/');
@@ -55,4 +56,14 @@ test('the menu icon shows in high contrast mode', async ({ page }) => {
   await expect
     .poll(() => background('.hamburger-icon span'))
     .not.toBe(await background('.nav-box-header'));
+});
+
+test('the page cannot scroll behind the booking popup', async ({ page }) => {
+  await page.route(/calendly\.com/, (route) => route.fulfill({ contentType: 'text/html', body: '' }));
+  await page.goto('/');
+  await page.locator(`a[href="${CALENDLY_URL}"]`).first().click();
+  await expect(page.locator('#booking-dialog')).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
 });

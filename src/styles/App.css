@@ -1230,15 +1230,12 @@ a:hover {
   --stagger: 60ms;
 }
 
-/* A modal dialog keeps scrolling to itself. The backdrop is made a scroll
-   container that does not scroll, so a wheel or swipe over it cannot move
-   the page behind. */
-dialog:modal {
-  overscroll-behavior: contain;
+/* The page behind a modal dialog stays where it is. */
+html:has(dialog:modal) {
+  overflow-y: hidden;
 }
 
-dialog::backdrop {
-  overflow: hidden;
+dialog:modal {
   overscroll-behavior: contain;
 }
 
