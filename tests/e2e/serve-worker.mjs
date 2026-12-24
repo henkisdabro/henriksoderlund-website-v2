@@ -54,4 +54,10 @@ for (const stream of [child.stdout, child.stderr]) {
   });
 }
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
-child.on('exit', (code) => process.exit(code ?? 0));
+// Playwright hides this script's stdout, so a failed start says why on stderr.
+let errors = '';
+child.stderr.on('data', (chunk) => { errors += chunk; });
+child.on('close', (code) => {
+  if (code) console.error(`wrangler dev on port ${port} exited with code ${code}:\n${errors}`);
+  process.exitCode = code ?? 0;
+});
