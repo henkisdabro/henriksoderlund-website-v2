@@ -166,6 +166,14 @@ const pages = [
       dismissOverlay();
     });
 
+    // Tabbing out of the overlay closes it, or it would cover the focused link.
+    // An empty relatedTarget is the window losing focus, not the menu.
+    navBox.addEventListener('focusout', function (event) {
+      if (isCollapsed || !isNarrow()) return;
+      if (!(event.relatedTarget instanceof Node) || navBox.contains(event.relatedTarget)) return;
+      dismissOverlay();
+    });
+
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape' || isCollapsed || !isNarrow()) return;
       dismissOverlay();

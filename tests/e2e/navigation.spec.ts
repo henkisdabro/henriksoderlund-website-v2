@@ -85,3 +85,18 @@ test('Back keeps the menu closed after it was closed on the next page', async ({
   await expect(page).toHaveURL(/\/$/);
   await expectMenu(page, 'closed');
 });
+
+test('phone: tabbing past the open menu closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  await menuButton(page).focus();
+  await page.keyboard.press('Enter');
+  await expectMenu(page, 'open');
+
+  const links = page.locator('.nav-page-link');
+  for (let i = 0; i < (await links.count()); i++) await page.keyboard.press('Tab');
+  await expect(links.last()).toBeFocused();
+  await expectMenu(page, 'open');
+  await page.keyboard.press('Tab');
+  await expectMenu(page, 'closed');
+});
