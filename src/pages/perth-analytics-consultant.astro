@@ -2,7 +2,7 @@
 export const prerender = true;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { perthAnalyticsData } from '../data/perthAnalytics';
-import { CALENDLY_URL } from '../data/links';
+import { CALENDLY_URL, productLink } from '../data/links';
 import { sectionIcons } from '../utils/sectionIcons';
 import { ENTITIES, PERTH_GEO } from '../data/entities';
 import { nodeId, pageUrl } from '../utils/pageUrl';
@@ -148,7 +148,11 @@ const faqSchema = {
         {perthAnalyticsData.proof.items.map(item => (
           <div class="perth-tile">
             <span class="tile-kind">{item.kind}</span>
-            <h3>{item.name}</h3>
+            <h3>
+              {item.href.startsWith('/')
+                ? <a href={item.href}>{item.name}</a>
+                : <a href={productLink(item.href, 'perth-proof-link')} target="_blank" rel="noopener noreferrer">{item.name}</a>}
+            </h3>
             <p>{item.description}</p>
           </div>
         ))}
@@ -615,6 +619,11 @@ const faqSchema = {
 @media print {
   .fold-trigger {
     display: inline !important;
+  }
+
+  /* The address printed after a link is wider than its tile. */
+  .perth-tile h3 {
+    overflow-wrap: anywhere;
   }
 
   .fold-panel[hidden] {

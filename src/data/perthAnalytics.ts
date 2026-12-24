@@ -1,3 +1,5 @@
+import { ASCRIBE_URL, GITHUB_URL } from './links';
+
 export const perthAnalyticsData = {
   hero: {
     title: 'Perth Analytics Consultant',
@@ -66,16 +68,19 @@ export const perthAnalyticsData = {
       {
         kind: 'Open source',
         name: 'IPmeta Tag Template',
+        href: `${GITHUB_URL}/gtm-templates-ipmeta-ga4`,
         description: 'A GTM community template for spam and bot filtering, in the public gallery. Anyone can read the code.',
       },
       {
         kind: 'SaaS platform',
         name: 'ascribe.to',
+        href: ASCRIBE_URL,
         description: 'Validates tracking links against your own GA4 channel definitions before launch. Built, shipped and running.',
       },
       {
         kind: 'Track record',
         name: 'Agency automation build',
+        href: '/consultancy#case-study',
         description: '75 per cent less admin time and AUD 285,000 in recovered revenue across a 150-person agency. Case study on the consultancy page.',
       },
     ],

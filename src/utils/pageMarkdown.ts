@@ -211,7 +211,10 @@ export function getPerthAnalyticsMarkdown(): string {
     .join('\n\n');
 
   const proofItems = proof.items
-    .map((p) => `- **${p.name}** (${p.kind}): ${p.description}`)
+    .map((p) => {
+      const url = p.href.startsWith('/') ? `https://www.henriksoderlund.com${p.href}` : p.href;
+      return `- **[${p.name}](${url})** (${p.kind}): ${p.description}`;
+    })
     .join('\n');
 
   const deliverableItems = deliverables.items

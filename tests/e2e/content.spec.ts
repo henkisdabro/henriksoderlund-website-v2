@@ -9,3 +9,16 @@ test('the Perth page prints its service and symptom headings', async ({ page }) 
   await expect(headings).toHaveCount(8);
   for (const heading of await headings.all()) await expect(heading).toBeVisible();
 });
+
+test('the Perth page links each thing it invites the reader to check', async ({ page }) => {
+  await page.goto('/perth-analytics-consultant');
+  const links = page.locator('section:has(#proof) a');
+  expect(await links.evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute('href')]))).toEqual([
+    ['IPmeta Tag Template', 'https://github.com/henkisdabro/gtm-templates-ipmeta-ga4'],
+    [
+      'ascribe.to',
+      'https://ascribe.to/?utm_source=henriksoderlund&utm_medium=referral&utm_campaign=portfolio&utm_content=perth-proof-link',
+    ],
+    ['Agency automation build', '/consultancy#case-study'],
+  ]);
+});

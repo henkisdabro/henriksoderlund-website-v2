@@ -61,6 +61,7 @@ and in structured data.
 | Placement | source | medium | campaign | content |
 |---|---|---|---|---|
 | Homepage "Products I've built" | `henriksoderlund` | `referral` | `portfolio` | `home-built-link` |
+| Perth page "Things you can go and check" | `henriksoderlund` | `referral` | `portfolio` | `perth-proof-link` |
 | /builds card "Visit" link | `henriksoderlund` | `referral` | `portfolio` | `builds-visit-link` |
 | /builds fullscreen overlay "Visit" link | `henriksoderlund` | `referral` | `portfolio` | `builds-overlay-link` |
 

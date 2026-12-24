@@ -34,3 +34,10 @@ test('/expertise.md leaves every other skill unbolded', async ({ request }) => {
     }
   }
 });
+
+test('/perth-analytics-consultant.md links each thing it invites the reader to check', async ({ request }) => {
+  const text = await (await request.get('/perth-analytics-consultant.md')).text();
+  expect(text).toContain('[IPmeta Tag Template](https://github.com/henkisdabro/gtm-templates-ipmeta-ga4)');
+  expect(text).toContain('[ascribe.to](https://ascribe.to)');
+  expect(text).toContain('[Agency automation build](https://www.henriksoderlund.com/consultancy#case-study)');
+});
