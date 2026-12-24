@@ -158,7 +158,6 @@ button {
 button:hover {
   border-color: var(--color-link-default);
 }
-button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
