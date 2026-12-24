@@ -67,3 +67,17 @@ test('the page cannot scroll behind the booking popup', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
 });
+
+test('the homepage drawing stays off the processor under Windows software rendering', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      const UNMASKED_RENDERER_WEBGL = 0x9246;
+      return name === UNMASKED_RENDERER_WEBGL
+        ? 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)'
+        : real.call(this, name);
+    };
+  });
+  await page.goto('/');
+  await expect(page.locator('#gg-field')).toHaveClass(/no-gl/);
+});

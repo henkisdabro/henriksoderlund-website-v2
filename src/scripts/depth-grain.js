@@ -119,7 +119,7 @@ function init(root, hero) {
       // blocks the main thread for seconds, so it gets the CSS haze instead.
       const { gl } = haze.mount;
       const info = gl.getExtension('WEBGL_debug_renderer_info');
-      if (/swiftshader|llvmpipe|softpipe|software/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) {
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) {
         throw new Error('software WebGL');
       }
       haze.mount.canvasElement.addEventListener('webglcontextlost', () => {
