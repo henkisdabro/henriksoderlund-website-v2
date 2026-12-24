@@ -303,15 +303,6 @@ jobs:
 
           [ "$failed" -eq 0 ] || exit 1
 
-      # The live form, a synthetic submission through the real Turnstile secret
-      # and Email Service, and the Calendly event. The same checks run daily
-      # from lead-capture-monitor.yml, for drift no deploy causes.
-      - name: Lead-capture checks against production
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: pnpm run test:prod
-        env:
-          CONTACT_SYNTHETIC_TOKEN: ${{ secrets.CONTACT_SYNTHETIC_TOKEN }}
-
       # Tells Bing and the other IndexNow engines (not Google, which does not
       # take part) which pages changed in this deploy. The key is public by
       # design: engines verify it against public/<key>.txt. A failed submission
@@ -338,12 +329,21 @@ jobs:
           status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 \
             -X POST "https://api.indexnow.org/indexnow" \
             -H 'Content-Type: application/json; charset=utf-8' \
-            --data "$payload")
+            --data "$payload") || true
           if [ "$status" = "200" ] || [ "$status" = "202" ]; then
             echo "OK: IndexNow accepted the submission (HTTP $status)"
           else
             echo "::warning::IndexNow submission returned HTTP $status"
           fi
+
+      # The live form, a synthetic submission through the real Turnstile secret
+      # and Email Service, and the Calendly event. The same checks run daily
+      # from lead-capture-monitor.yml, for drift no deploy causes.
+      - name: Lead-capture checks against production
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: pnpm run test:prod
+        env:
+          CONTACT_SYNTHETIC_TOKEN: ${{ secrets.CONTACT_SYNTHETIC_TOKEN }}
 
       - name: Deployment Summary
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
