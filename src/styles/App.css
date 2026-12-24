@@ -465,7 +465,9 @@ a:hover {
   .expertise-page h1,
   .work-experience-page h1,
   .consultation-page h1,
-  .privacy-page h1 {
+  .contact-page h1,
+  .privacy-page h1,
+  .perth-page h1 {
     margin-top: 1rem;
   }
 }
@@ -603,7 +605,8 @@ a:hover {
   .work-experience-page,
   .consultation-page,
   .contact-page,
-  .privacy-page {
+  .privacy-page,
+  .perth-page {
     padding: 0.75rem;
   }
 
@@ -731,7 +734,8 @@ a:hover {
   .work-experience-page,
   .consultation-page,
   .contact-page,
-  .privacy-page {
+  .privacy-page,
+  .perth-page {
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
