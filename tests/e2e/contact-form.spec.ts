@@ -171,6 +171,25 @@ test('a submit Turnstile could not load for is logged as a bot check, not a fiel
   });
 });
 
+test('a submit that beats the Turnstile token is held, then sent', async ({ page }) => {
+  // Hold api.js back so the click always comes first.
+  let loadTurnstile = () => {};
+  const clicked = new Promise<void>((resolve) => (loadTurnstile = resolve));
+  await page.route(/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/, async (route) => {
+    await clicked;
+    await route.continue();
+  });
+  const emails = watchEmails(PASSES);
+  await fillForm(page, PASSES, visitor, { waitForToken: false });
+  await page.getByRole('button', { name: 'Send Message' }).click();
+  loadTurnstile();
+
+  await expect(page.getByRole('heading', { name: 'Message sent successfully' })).toBeVisible({
+    timeout: 20_000,
+  });
+  await emails.one();
+});
+
 test('when sending fails the visitor gets the direct address and the failure is logged', async ({ page }) => {
   await submitForm(page, SEND_FAILS);
 
