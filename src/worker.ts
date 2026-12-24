@@ -210,11 +210,16 @@ export default {
     // handled here too, before Astro routing.
     const legacy =
       REDIRECTS[url.pathname] ?? (url.pathname.startsWith('/blog/') ? '/' : null);
-    if (slash || legacy) {
-      if (legacy) {
-        url.pathname = legacy;
-        keepCampaignParams(url);
-      }
+    // The asset binding also answers /privacy.html, /index and
+    // /expertise/index.html with 200, each a duplicate in the same way. Google
+    // fetches its site verification file by its exact name, so that one stays.
+    const page =
+      url.pathname === '/google52d2217b2a4bc22f.html'
+        ? url.pathname
+        : url.pathname.replace(/(\/index)?\.html$|\/index$/, '');
+    if (slash || legacy || page !== url.pathname) {
+      url.pathname = legacy ?? page;
+      if (legacy) keepCampaignParams(url);
       const headers = new Headers({ Location: url.toString() });
       setSecurityHeaders(headers);
       return new Response(null, { status: 301, headers });

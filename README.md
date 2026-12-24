@@ -20,7 +20,7 @@ flowchart TD
     W --> A{"Request path"}
     A -->|"apex host"| R1["301 to www"]
     A -->|"/wro1/*"| G["Google tag gateway proxy to fps.goog<br/>runs first after the apex redirect<br/>passed through untouched, never cached"]
-    A -->|"trailing slash"| R2["301 to non-slash form"]
+    A -->|"trailing slash, .html or /index"| R2["301 to the page's one URL"]
     A -->|"REDIRECTS map, /blog/*"| R3["301, campaign params kept"]
     A -->|"GONE set (old feeds)"| R4["410 Gone"]
     A -->|"everything else"| H["Prerendered pages and text endpoints<br/>env.ASSETS<br/>SSR routes: Astro handler"]

@@ -14,6 +14,12 @@ const REDIRECTS: [string, string][] = [
   ['/skills/?utm_source=a&junk=1', '/expertise?utm_source=a'],
   ['/blog/x?utm_source=a&junk=1', '/?utm_source=a'],
   ['/blog/x/?utm_source=a&junk=1', '/?utm_source=a'],
+  ['/privacy.html', '/privacy'],
+  ['/contact.html', '/contact'],
+  ['/index.html', '/'],
+  ['/index', '/'],
+  ['/expertise/index.html/', '/expertise'],
+  ['/privacy.html?utm_source=a&junk=1', '/privacy?utm_source=a&junk=1'],
 ];
 
 for (const [path, target] of REDIRECTS) {
@@ -21,6 +27,14 @@ for (const [path, target] of REDIRECTS) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(301);
     expect(response.headers()['location']).toBe(new URL(target, baseURL).toString());
+  });
+}
+
+// The first is Google's site verification file, the second the homepage's
+// markdown twin.
+for (const path of ['/google52d2217b2a4bc22f.html', '/index.html.md']) {
+  test(`${path} is served, not redirected`, async ({ request }) => {
+    expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
   });
 }
 
