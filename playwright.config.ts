@@ -17,7 +17,7 @@ const serve = (port: number, ...args: string[]) => ({
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  testIgnore: production ? 'contact-form.spec.ts' : 'production.spec.ts',
+  testIgnore: production ? 'contact-form*.spec.ts' : 'production.spec.ts',
   // The email assertions read shared per-instance logs; keep runs serial.
   workers: 1,
   retries: process.env.CI ? 1 : 0,

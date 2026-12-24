@@ -2,17 +2,17 @@
 
 The contact form and the booking CTAs are the site's only conversions, and both have failed silently before. The mail provider's sending domain lost its DKIM record and every submission was refused for months. At the same time, a dataLayer rename left GA4 without a single lead or form error. The deploy smoke test passed throughout: it proved the route existed, not that a message arrived.
 
-This suite checks the outcome instead. It is Playwright, in `tests/e2e/`, with one config and two targets. CI installs only Playwright's Chromium headless shell, without `--with-deps`: GitHub's ubuntu runners already carry Chrome's system libraries, so the install takes ~4 s instead of ~20 s. Full Chrome (`channel: 'chrome'`, preinstalled there) was tried and dropped - no download, but every test ran ~1.5x slower, for a slower job overall. Two specs still run on full Chrome: `bfcache.spec.ts`, because the headless shell has no back/forward cache at all, and `builds-video.spec.ts`. Locally they need Google Chrome installed.
+This suite checks the outcome instead. It is Playwright, in `tests/e2e/`, with one config and two targets. CI installs only Playwright's Chromium headless shell, without `--with-deps`: GitHub's ubuntu runners already carry Chrome's system libraries, so the install takes ~4 s instead of ~20 s. Full Chrome (`channel: 'chrome'`, preinstalled there) was tried and dropped - no download, but every test ran ~1.5x slower, for a slower job overall. Three specs still run on full Chrome: `bfcache.spec.ts` and `contact-form-back.spec.ts`, because the headless shell has no back/forward cache at all, and `builds-video.spec.ts`. Locally they need Google Chrome installed.
 
 ## What runs where
 
 | When | Command | Target | Specs |
 |---|---|---|---|
 | Every PR and push, **gates the deploy** | `pnpm run test:e2e` | built Worker under `wrangler dev` | every spec in `tests/e2e/` except `production` |
-| After every deploy | `pnpm run test:prod` | www.henriksoderlund.com | every spec in `tests/e2e/` except `contact-form` |
+| After every deploy | `pnpm run test:prod` | www.henriksoderlund.com | every spec in `tests/e2e/` except `contact-form` and `contact-form-back` |
 | Daily, 06:00 Perth (`lead-capture-monitor.yml`) | `pnpm run test:prod` | www.henriksoderlund.com | same |
 
-`testIgnore` in `playwright.config.ts` is the source of truth: each target skips one spec and runs everything else, so a new spec gates both unless it is added there.
+`testIgnore` in `playwright.config.ts` is the source of truth: each target skips what is named there and runs everything else, so a new spec gates both unless it is added there.
 
 The daily run exists because neither of those failures came from a deploy.
 
@@ -38,7 +38,7 @@ The three ports are fixed, and a run stops with an "already used" error if one o
 - **Live CSP.** `/contact` loads the Turnstile iframe with zero CSP violations once a field is focused (Turnstile loads on first use of the form, not with the page), with no exceptions. If Cloudflare's injected tag-gateway loader scripts show up as violations, the dashboard tag-gateway integration has been switched back on: turn it off (see AGENTS.md) rather than allowlisting them.
 - **Calendly.** The event behind every booking CTA renders and has a bookable time this month or next.
 
-Analytics requests are blocked in every test (`fixtures.ts`), so runs never count as visits or leads. The dataLayer still fills, and that is what the tests read.
+Analytics requests are blocked in every test (`fixtures.ts`; `contact-form-back.spec.ts` blocks outside hosts itself), so runs never count as visits or leads. The dataLayer still fills, and that is what the tests read.
 
 ## The GTM contract
 
