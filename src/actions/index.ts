@@ -28,6 +28,11 @@ async function hashToken(token: string) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// The characters browsers accept before the @, which zod's own pattern is
+// stricter about, and only a bare address: it becomes the email's Reply-To.
+const EMAIL =
+  /^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i;
+
 export const server = {
   contact: defineAction({
     accept: 'form',
@@ -41,7 +46,7 @@ export const server = {
           'Name must not contain line breaks or control characters'
         ),
       email: z
-        .email({ error: 'Please enter a valid email address' })
+        .email({ pattern: EMAIL, error: 'Please enter a valid email address' })
         .max(200, 'Email must be 200 characters or fewer'),
       // A form posts each line break as two characters; the browser counts one.
       message: z

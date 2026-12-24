@@ -110,6 +110,31 @@ test('a 2,000-character message with line breaks is sent', async ({ page }) => {
   expect((await emails.one()).text).toContain(message);
 });
 
+test('an address with an ampersand is accepted, and one with no domain ending is refused', async ({ page }) => {
+  const emails = watchEmails(PASSES);
+  await submitForm(page, PASSES, { ...visitor, email: 'jane@gmail' });
+  await expect(page.getByText('Please enter a valid email address')).toBeVisible();
+  await emails.none();
+
+  await submitForm(page, PASSES, { ...visitor, email: 'r&d@example.com' });
+  await expect(page.getByRole('heading', { name: 'Message sent successfully' })).toBeVisible();
+  expect((await emails.one()).text).toContain('r&d@example.com');
+});
+
+// The address becomes the email's Reply-To. The browser refuses these, a raw
+// POST does not pass through it.
+test('a raw POST with more than one plain address is refused', async ({ request }) => {
+  const emails = watchEmails(PASSES);
+  for (const email of ['"A" <a@example.com>, "b"@example.com', 'a@example.com, b@example.com', 'Ada <ada@example.com>']) {
+    const res = await request.post(`http://127.0.0.1:${PASSES}/_actions/contact`, {
+      headers: { Origin: `http://127.0.0.1:${PASSES}` },
+      form: { ...visitor, email, 'cf-turnstile-response': 'raw-post' },
+    });
+    expect(res.status(), email).toBe(400);
+  }
+  await emails.none();
+});
+
 test('a double click sends one message, and a refresh says it was already sent', async ({ page }) => {
   const emails = watchEmails(PASSES);
   const posts = watchPosts(page);
