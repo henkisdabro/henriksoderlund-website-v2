@@ -94,3 +94,14 @@ test('a half-width card downloads a picture close to its size', async ({ page })
   });
   expect(width).toBe(640);
 });
+
+test('open source tiles stay inside their column at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/builds');
+  const overhang = await page.locator('.opensource-grid').evaluate((grid) => {
+    const edge = grid.getBoundingClientRect().right;
+    return [...grid.children].map((tile) => tile.getBoundingClientRect().right - edge);
+  });
+  expect(overhang.length).toBeGreaterThan(0);
+  expect(Math.max(...overhang)).toBeLessThanOrEqual(0.5);
+});
