@@ -865,6 +865,22 @@ a:hover {
     color: #666;
   }
 
+  /* Links print black, which is hard to read on the solid accent. */
+  .cta-primary {
+    background-color: transparent !important;
+  }
+
+  /* On a glowing button the same ::after is the hidden pointer light. */
+  a[data-glow]::after {
+    position: static;
+    opacity: 1;
+    padding: 0;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    color: inherit;
+  }
+
   /* Hide URLs for relative links and anchors */
   a[href^="#"]:after,
   a[href^="/"]:after {
