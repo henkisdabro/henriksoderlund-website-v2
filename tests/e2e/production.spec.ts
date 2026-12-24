@@ -44,6 +44,7 @@ test('a synthetic submission gets through Turnstile verification and Email Servi
 });
 
 test('the Calendly event behind the booking CTA has bookable times', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto(CALENDLY_URL);
   const days = page.getByRole('button', { name: /- (No )?[Tt]imes available$/ });
   await expect(days.first(), 'Calendly booking calendar did not render').toBeVisible({ timeout: 30_000 });
