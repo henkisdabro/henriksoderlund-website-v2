@@ -1177,6 +1177,14 @@ a:hover {
   margin-top: 1rem;
 }
 
+.hero-subtitle {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--color-text-heading);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
 .cta-secondary {
   background-color: transparent;
   color: var(--color-accent);

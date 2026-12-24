@@ -81,3 +81,14 @@ test('the homepage drawing stays off the processor under Windows software render
   await page.goto('/');
   await expect(page.locator('#gg-field')).toHaveClass(/no-gl/);
 });
+
+test('the Perth page subtitle is styled like the consultancy one', async ({ page }) => {
+  const type = async (path: string) => {
+    await page.goto(path);
+    return page.locator('.hero-subtitle').evaluate((el) => {
+      const { fontSize, fontWeight } = getComputedStyle(el);
+      return { fontSize, fontWeight };
+    });
+  };
+  expect(await type('/perth-analytics-consultant')).toEqual(await type('/consultancy'));
+});
