@@ -160,7 +160,7 @@ ${engagementModels.intro}
 
 ${engagements}
 
-## Success Story: ${caseStudy.title}
+## Case Study: ${caseStudy.title}
 
 ${caseStudy.headline}
 
