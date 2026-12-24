@@ -84,15 +84,7 @@ const pages = [
       try {
         sessionStorage.setItem(STORAGE_KEY, value);
       } catch {
-        // Storage unavailable - the preference lives in memory for this page only.
-      }
-    }
-
-    function clearStored() {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // Nothing persisted, nothing to clear.
+        // Storage unavailable - the choice lasts until the menu is seeded again.
       }
     }
 
@@ -111,19 +103,7 @@ const pages = [
       return narrowMQ ? narrowMQ.matches : window.innerWidth <= NARROW_MAX_WIDTH;
     }
 
-    let stored = readStored();
-    // A stored open state is never honoured on a narrow viewport, whatever put
-    // it there - an earlier session, a rotation from landscape - because the
-    // panel covers the page here and would reopen itself on top of it.
-    if (stored === 'false' && isNarrow()) {
-      clearStored();
-      stored = null;
-    }
-    // An explicit user preference wins; the viewport only seeds the default.
-    // Only the two values this component writes count - a corrupted or foreign
-    // value must fall back to the viewport default, not freeze the nav open.
-    let hasUserPreference = stored === 'true' || stored === 'false';
-    let isCollapsed = hasUserPreference ? stored === 'true' : isNarrow();
+    let isCollapsed;
 
     function applyCollapseState() {
       if (isCollapsed) {
@@ -137,43 +117,39 @@ const pages = [
       }
     }
 
-    applyCollapseState();
+    // Up to the breakpoint the box is a transient overlay on top of the page, so
+    // it always starts closed and its state is never stored: a stored open state
+    // would reopen it over whatever the visitor navigated to. Above the
+    // breakpoint it is a sidebar in the gutter, open unless the visitor closed it.
+    function seed() {
+      isCollapsed = isNarrow() || readStored() === 'true';
+      applyCollapseState();
+    }
 
-    // Below the breakpoint the box is a transient overlay sitting on top of the
-    // page, so its open state must not outlive the current page: a persisted
-    // 'false' reopens it over whatever the user navigated to. Above the
-    // breakpoint it is a sidebar in the gutter and the preference is kept.
+    seed();
+
+    if (narrowMQ && narrowMQ.addEventListener) {
+      narrowMQ.addEventListener('change', seed);
+    }
+
+    // Back can restore this page as it was left, from the back/forward cache,
+    // without running the script again.
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) seed();
+    });
+
     function dismissOverlay() {
       isCollapsed = true;
-      hasUserPreference = false;
-      clearStored();
       applyCollapseState();
     }
 
     collapseBtn.addEventListener('click', function () {
       isCollapsed = !isCollapsed;
-      if (isNarrow()) {
-        hasUserPreference = false;
-        clearStored();
-      } else {
-        hasUserPreference = true;
-        writeStored(String(isCollapsed));
-      }
+      if (!isNarrow()) writeStored(String(isCollapsed));
       applyCollapseState();
     });
 
-    if (narrowMQ && narrowMQ.addEventListener) {
-      narrowMQ.addEventListener('change', function (e) {
-        // Never discard an explicit choice; re-seed the default only.
-        if (hasUserPreference) return;
-        isCollapsed = e.matches;
-        applyCollapseState();
-      });
-    }
-
-    // Auto-close on mobile when a page link is clicked. The clear matters as
-    // much as the collapse: navigation is a full document load, so the next
-    // page seeds itself from storage.
+    // Close on the tap itself, before the next page has loaded.
     const pageLinks = navBox.querySelectorAll('.nav-page-link');
     pageLinks.forEach(function (link) {
       link.addEventListener('click', function () {

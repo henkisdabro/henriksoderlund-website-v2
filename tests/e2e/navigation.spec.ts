@@ -45,6 +45,21 @@ test('phone: Escape, a tap on the page and a page link close the menu', async ({
   await expectMenu(page, 'closed');
 });
 
+test('tablet: a menu opened in landscape closes in portrait and is back in landscape', async ({ page }) => {
+  await page.setViewportSize(LANDSCAPE);
+  await page.goto('/');
+  await expectMenu(page, 'open');
+  await menuButton(page).click();
+  await expectMenu(page, 'closed');
+  await menuButton(page).click();
+  await expectMenu(page, 'open');
+
+  await turn(page, PORTRAIT);
+  await expectMenu(page, 'closed');
+  await turn(page, LANDSCAPE);
+  await expectMenu(page, 'open');
+});
+
 test('tablet: a menu closed by hand stays closed on both turns', async ({ page }) => {
   await page.setViewportSize(LANDSCAPE);
   await page.goto('/');
@@ -55,5 +70,18 @@ test('tablet: a menu closed by hand stays closed on both turns', async ({ page }
   await turn(page, PORTRAIT);
   await expectMenu(page, 'closed');
   await turn(page, LANDSCAPE);
+  await expectMenu(page, 'closed');
+});
+
+test('Back keeps the menu closed after it was closed on the next page', async ({ page }) => {
+  await page.goto('/');
+  await expectMenu(page, 'open');
+  await page.goto('/expertise');
+  await menuButton(page).click();
+  await expectMenu(page, 'closed');
+
+  // A restore fires pageshow but never load, which goBack() waits for by default.
+  await page.goBack({ waitUntil: 'commit' });
+  await expect(page).toHaveURL(/\/$/);
   await expectMenu(page, 'closed');
 });
