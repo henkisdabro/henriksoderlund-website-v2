@@ -259,6 +259,11 @@ const kept = (field: 'name' | 'email' | 'message') => {
           event.preventDefault();
           held = true;
           load();
+          // A script request that hangs never reaches onerror. Timed from the
+          // submit, not from load(), so a slow connection is not cut short.
+          if (!window.turnstile) {
+            setTimeout(function () { if (held && !window.turnstile) settle(); }, 15000);
+          }
         });
 
         // Back restores this page from the bfcache as it was left: mid-submit,

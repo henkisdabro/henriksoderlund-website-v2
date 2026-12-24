@@ -228,6 +228,19 @@ test('a submit Turnstile could not load for is logged as a bot check, not a fiel
   });
 });
 
+test('a submit is not left hanging when the Turnstile script never answers', async ({ page }) => {
+  await page.clock.install();
+  await page.route(/challenges\.cloudflare\.com/, () => {});
+  const posts = watchPosts(page);
+  await fillForm(page, PASSES, visitor, { waitForToken: false });
+  await page.getByRole('button', { name: 'Send Message' }).click();
+  await page.clock.fastForward(15_000);
+
+  await expect(page.getByText('Verification failed.')).toBeVisible();
+  expect(posts, 'the form was not posted exactly once').toHaveLength(1);
+  await expectFieldsKept(page);
+});
+
 test('a submit that beats the Turnstile token is held, then sent', async ({ page }) => {
   // Hold api.js back so the click always comes first.
   let loadTurnstile = () => {};
