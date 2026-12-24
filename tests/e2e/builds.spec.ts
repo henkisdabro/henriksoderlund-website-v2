@@ -133,3 +133,21 @@ test('the overlay picture can be reached by keyboard, after the visit link or cl
   await page.getByRole('button', { name: 'View Bills Automation fullscreen' }).click();
   await expect(overlay.getByRole('button', { name: 'Close fullscreen view' })).toBeFocused();
 });
+
+for (const width of [390, 1280]) {
+  test(`the GitHub activity chart keeps its shape at ${width}px`, async ({ page }) => {
+    await page.route('https://ghchart.rshah.org/**', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="663" height="104"/>',
+      }),
+    );
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/builds');
+    const chart = page.locator('.github-chart');
+    await chart.scrollIntoViewIfNeeded();
+    await expect.poll(() => chart.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+    const box = (await chart.boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(663 / 104, 1);
+  });
+}
