@@ -26,3 +26,13 @@ for (const [path, width] of [['/perth-analytics-consultant', 375], ['/contact', 
     expect(titleTop).toBeGreaterThanOrEqual(menu.y + menu.height);
   });
 }
+
+test('the social links sit in the same place on the homepage as elsewhere', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const rightEdge = async (path: string) => {
+    await page.goto(path);
+    const box = (await page.locator('.social-links').boundingBox())!;
+    return box.x + box.width;
+  };
+  expect(await rightEdge('/')).toBe(await rightEdge('/builds'));
+});

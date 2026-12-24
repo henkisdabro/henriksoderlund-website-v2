@@ -221,9 +221,9 @@ import depthGrainSrc from '../generated/depth-grain.js?url';
 @keyframes hero-rise { from { opacity: 0; transform: translateY(10px); } }
 
 /* Depth field behind the hero. It sits outside .app, so .app is lifted above
-   it - only on this page, where the field exists. */
+   it - only on this page, where the field exists. No position here: .app would
+   become what the absolute .social-links are placed against. */
 .gg-field ~ .app {
-  position: relative;
   z-index: 1;
 }
 
