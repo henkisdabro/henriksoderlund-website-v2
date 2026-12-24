@@ -128,7 +128,7 @@ test('a double click sends one message, and a refresh says it was already sent',
   await expect(page.getByRole('heading', { name: 'Message already sent' })).toBeVisible();
   await expect(page.getByText('Verification failed.')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Message sent successfully' })).toHaveCount(0);
-  expect(emails.sent()).toHaveLength(1);
+  await emails.one();
   const events = (await dataLayerEvents(page)).map((e) => e.event);
   expect(events).not.toContain('generate_lead');
   expect(events).not.toContain('form_error');
@@ -139,7 +139,7 @@ test('a submission Turnstile rejects sends nothing and is logged as a bot block'
   await submitForm(page, BOT);
 
   await expect(page.getByText('Verification failed.')).toBeVisible();
-  expect(emails.sent()).toEqual([]);
+  await emails.none();
   await expectFieldsKept(page);
 
   const error = await pushed(page, 'form_error');
@@ -160,7 +160,7 @@ test('a submit Turnstile could not load for is logged as a bot check, not a fiel
 
   await expect(page.getByText('Verification failed.')).toBeVisible();
   await expect(page.getByText('Please check your input.')).toHaveCount(0);
-  expect(emails.sent()).toEqual([]);
+  await emails.none();
   await expectFieldsKept(page);
 
   const error = await pushed(page, 'form_error');
@@ -212,7 +212,7 @@ test('a message under 10 characters is stopped in the browser, and the server ke
 
   await expect(page.getByText('Please check your input.')).toBeVisible();
   await expect(page.getByText('Message must be at least 10 characters')).toBeVisible();
-  expect(emails.sent()).toEqual([]);
+  await emails.none();
   await expectFieldsKept(page, short);
 
   const error = await pushed(page, 'form_error');
@@ -243,6 +243,6 @@ test.describe('the synthetic check used against production', () => {
     const emails = watchEmails(BOT);
     const res = await post(page, { 'X-Synthetic-Check': 'guessed' });
     expect(res.status()).toBe(403);
-    expect(emails.sent()).toEqual([]);
+    await emails.none();
   });
 });

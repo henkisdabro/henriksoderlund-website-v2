@@ -3,6 +3,7 @@
 // that output to test-results/wrangler-<port>.log.
 
 import { readFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { expect } from '@playwright/test';
 
 export type SentEmail = { from: string; to: string; subject: string; text: string };
@@ -22,11 +23,19 @@ export function watchEmails(port: number) {
       text: readFileSync(m[4], 'utf-8'),
     }));
 
+  // wrangler can print a send some milliseconds after the page has its response.
+  const settled = async () => {
+    await sleep(250);
+    return sent();
+  };
+
   return {
-    sent,
+    async none() {
+      expect(await settled(), 'an email was sent').toEqual([]);
+    },
     async one(): Promise<SentEmail> {
       await expect.poll(() => sent().length, { message: 'no email was sent' }).toBeGreaterThan(0);
-      const all = sent();
+      const all = await settled();
       expect(all, 'more than one email was sent').toHaveLength(1);
       return all[0];
     },
