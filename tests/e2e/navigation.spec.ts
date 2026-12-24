@@ -1,0 +1,59 @@
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+
+// Up to 1024px wide the menu is an overlay on top of the page; above that it is
+// a sidebar whose state is kept for the session.
+// Runs against the local build before deploy and against production after it.
+
+// Full Chrome with the bfcache on, for the reason given in bfcache.spec.ts.
+test.use({ channel: 'chrome', launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] } });
+
+const LANDSCAPE = { width: 1180, height: 820 };
+const PORTRAIT = { width: 820, height: 1180 };
+
+const menuButton = (page: Page) => page.locator('#collapse-btn');
+const expectMenu = (page: Page, state: 'open' | 'closed') =>
+  expect(menuButton(page)).toHaveAttribute('aria-expanded', String(state === 'open'));
+
+/** Resizes, then waits a frame: by then the page has heard about the breakpoint. */
+async function turn(page: Page, size: { width: number; height: number }) {
+  await page.setViewportSize(size);
+  await page.waitForFunction((width) => window.innerWidth === width, size.width);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
+test('phone: Escape, a tap on the page and a page link close the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expectMenu(page, 'closed');
+
+  await menuButton(page).click();
+  await expectMenu(page, 'open');
+  await page.keyboard.press('Escape');
+  await expectMenu(page, 'closed');
+
+  await menuButton(page).click();
+  await expectMenu(page, 'open');
+  await page.mouse.click(380, 830);
+  await expectMenu(page, 'closed');
+
+  // Held on this page: the next page starts closed whatever the link did here.
+  await menuButton(page).click();
+  await expectMenu(page, 'open');
+  await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault(), { once: true }));
+  await page.locator('.nav-page-link[href="/expertise"]').click();
+  await expectMenu(page, 'closed');
+});
+
+test('tablet: a menu closed by hand stays closed on both turns', async ({ page }) => {
+  await page.setViewportSize(LANDSCAPE);
+  await page.goto('/');
+  await expectMenu(page, 'open');
+  await menuButton(page).click();
+  await expectMenu(page, 'closed');
+
+  await turn(page, PORTRAIT);
+  await expectMenu(page, 'closed');
+  await turn(page, LANDSCAPE);
+  await expectMenu(page, 'closed');
+});
