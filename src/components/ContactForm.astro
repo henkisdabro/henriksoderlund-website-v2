@@ -91,14 +91,17 @@ const kept = (field: 'name' | 'email' | 'message') => {
 
 {success && (
   <script is:inline data-csp>
-    // This renders once per message sent. The submit guard stops a second
-    // click; a refresh's re-POST is answered as already sent.
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      'event': 'generate_lead',
-      'form_name': 'contact',
-      'form_location': window.location.pathname
-    });
+    // One push per message sent. The submit guard stops a second click, a
+    // refresh's re-POST is answered as already sent, and Back or Forward
+    // rebuilds this page from the browser's cache without asking the server.
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        'event': 'generate_lead',
+        'form_name': 'contact',
+        'form_location': window.location.pathname
+      });
+    }
   </script>
 )}
 
@@ -126,15 +129,18 @@ const kept = (field: 'name' | 'email' | 'message') => {
       const resultEl = document.getElementById('form-result');
       if (resultEl) resultEl.focus();
 
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        'event': 'form_error',
-        'form_name': 'contact',
-        'error_type': errorType,
-        'error_code': errorCode,
-        'error_reason': errorReason,
-        'error_fields': errorFields.join(',')
-      });
+      // Back or Forward to this page is not a new error.
+      if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          'event': 'form_error',
+          'form_name': 'contact',
+          'error_type': errorType,
+          'error_code': errorCode,
+          'error_reason': errorReason,
+          'error_fields': errorFields.join(',')
+        });
+      }
     })();
   </script>
 )}

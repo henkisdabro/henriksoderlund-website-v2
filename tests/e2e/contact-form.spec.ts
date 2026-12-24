@@ -206,6 +206,12 @@ test('a submission Turnstile rejects sends nothing and is logged as a bot block'
     error_reason: 'Verification failed',
   });
   expect(unforwardedKeys(container, error), 'form_error keys GTM drops').toEqual([]);
+
+  // Back runs the result page's script again, with no new submission.
+  await page.goto(`http://127.0.0.1:${BOT}/privacy`);
+  await page.goBack();
+  await expect(page.getByText('Verification failed.')).toBeVisible();
+  expect((await dataLayerEvents(page)).map((e) => e.event)).not.toContain('form_error');
 });
 
 test('a submit Turnstile could not load for is logged as a bot check, not a field error', async ({ page }) => {
