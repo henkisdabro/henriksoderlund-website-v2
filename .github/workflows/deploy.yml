@@ -80,14 +80,6 @@ jobs:
       - name: Lead-capture tests
         run: pnpm exec playwright test
 
-      - name: Upload traces
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: e2e-results
-          path: test-results/
-          retention-days: 14
-
       # Hashes each sitemap page as served before this deploy, so the IndexNow
       # step can submit only the pages whose content actually changed. The
       # Worker's per-request nonce is the only varying part and is stripped.
@@ -344,6 +336,14 @@ jobs:
         run: pnpm run test:prod
         env:
           CONTACT_SYNTHETIC_TOKEN: ${{ secrets.CONTACT_SYNTHETIC_TOKEN }}
+
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: test-results/
+          retention-days: 14
 
       - name: Deployment Summary
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
