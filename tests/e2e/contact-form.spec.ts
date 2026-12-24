@@ -79,7 +79,11 @@ async function pushed(page: Page, event: string) {
 
 test('a visitor message is emailed to Henrik and counted as a lead', async ({ page }) => {
   const emails = watchEmails(PASSES);
-  await submitForm(page, PASSES);
+  await fillForm(page, PASSES);
+  for (const name of ['contact_form_start', 'turnstile_outcome']) {
+    expect(unforwardedKeys(container, await pushed(page, name)), `${name} keys GTM drops`).toEqual([]);
+  }
+  await page.getByRole('button', { name: 'Send Message' }).click();
 
   await expect(page.getByRole('heading', { name: 'Message sent successfully' })).toBeVisible();
 
