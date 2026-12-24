@@ -120,7 +120,7 @@
   --color-text-strong: light-dark(#1f2937, #f4f4f5);
 
   /* Accent */
-  --color-accent: light-dark(#007acc, #38bdf8);
+  --color-accent: light-dark(#006bb3, #38bdf8);
   --color-accent-hover: light-dark(#005999, #7dd3fc);
   --color-accent-subtle: light-dark(rgba(0, 122, 204, 0.12), rgba(56, 189, 248, 0.15));
   --color-accent-text: light-dark(#ffffff, #0f1117);
