@@ -266,7 +266,7 @@ jobs:
             echo "OK: /wro1/healthy (200)"
           fi
 
-          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.henriksoderlund.com/wro1/gtm.js?id=GTM-KM56HHS2")
+          status=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 20 "https://www.henriksoderlund.com/wro1/gtm.js?id=GTM-KM56HHS2")
           if [ "$status" -ne 200 ]; then
             echo "::error::FAIL: /wro1/gtm.js should return 200 (got HTTP $status) - GTM is not loading first-party"
             failed=1
