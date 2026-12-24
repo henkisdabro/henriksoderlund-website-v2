@@ -13,11 +13,6 @@ const SENDER = 'noreply@henriksoderlund.com';
 // reach nothing else. Must match allowed_destination_addresses in wrangler.json.
 const SYNTHETIC_RECIPIENT = 'admin+synthetic@henriksoderlund.com';
 
-// Control characters (including CR/LF) in the name would land in the email
-// subject header. The browser input strips them; a raw POST does not.
-// oxlint-disable-next-line no-control-regex
-const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
-
 // Holds a hash of the token a message was sent with. Refreshing the result
 // page resends the same form data and spent token; this tells that apart from
 // a failed verification, so the visitor is told the message already went.
@@ -39,12 +34,12 @@ export const server = {
     input: z.object({
       name: z
         .string()
+        // The name lands in the email subject header. The browser input strips
+        // line breaks but keeps a pasted tab; a raw POST can hold either.
+        // oxlint-disable-next-line no-control-regex
+        .overwrite((value) => value.replace(/[\x00-\x1f\x7f]+/g, ' '))
         .min(1, 'Name is required')
-        .max(100, 'Name must be 100 characters or fewer')
-        .refine(
-          (value) => !CONTROL_CHARS.test(value),
-          'Name must not contain line breaks or control characters'
-        ),
+        .max(100, 'Name must be 100 characters or fewer'),
       email: z
         .email({ pattern: EMAIL, error: 'Please enter a valid email address' })
         .max(200, 'Email must be 200 characters or fewer'),

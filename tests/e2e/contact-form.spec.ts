@@ -135,6 +135,25 @@ test('a raw POST with more than one plain address is refused', async ({ request 
   await emails.none();
 });
 
+test('tabs and line breaks in a name become spaces in the email subject', async ({ page }) => {
+  const pasted = watchEmails(PASSES);
+  await submitForm(page, PASSES, { ...visitor, name: 'Jane\tDoe' });
+  await expect(page.getByRole('heading', { name: 'Message sent successfully' })).toBeVisible();
+  expect((await pasted.one()).subject).toBe('Website contact from Jane Doe');
+
+  // The browser strips line breaks from the field, so only a raw POST holds one.
+  const raw = watchEmails(PASSES);
+  const res = await page.request.post(`http://127.0.0.1:${PASSES}/_actions/contact`, {
+    headers: { Origin: `http://127.0.0.1:${PASSES}` },
+    form: { ...visitor, name: 'a\r\nBcc: x@y.z', 'cf-turnstile-response': 'raw-post' },
+  });
+  expect(res.status(), await res.text()).toBe(200);
+  expect(await raw.one()).toMatchObject({
+    subject: 'Website contact from a Bcc: x@y.z',
+    to: CONTACT_EMAIL,
+  });
+});
+
 test('a double click sends one message, and a refresh says it was already sent', async ({ page }) => {
   const emails = watchEmails(PASSES);
   const posts = watchPosts(page);
