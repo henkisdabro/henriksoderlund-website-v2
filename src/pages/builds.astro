@@ -844,6 +844,17 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   height: 100%;
 }
 
+/* On a phone held sideways, fitting the height would draw it smaller than the
+   card does, so it takes the width and scrolls. */
+@media (max-height: 500px) {
+  .build-dialog-art {
+    height: auto;
+    aspect-ratio: 440 / 470;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}
+
 /* Open Source & Community Section */
 .opensource-grid {
   display: grid;

@@ -64,3 +64,17 @@ test('the menu is not drawn above the overlay as it opens', async ({ page }) => 
   await page.keyboard.press('Escape');
   await expect(page.locator('#navigation-box')).toHaveCSS('view-transition-name', 'navigation');
 });
+
+for (const viewport of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
+  test(`fullscreen does not shrink a drawing at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/builds');
+    // The scale the drawing is painted at: its box may be wider than the drawing.
+    const scale = (svg: SVGSVGElement) => svg.getScreenCTM()!.a;
+    const shot = page.getByRole('button', { name: 'View Bills Automation fullscreen' });
+    const onCard = await shot.locator('.build-shot-frame svg').evaluate(scale);
+    await shot.click();
+    const inOverlay = await page.locator('.build-dialog-art svg').evaluate(scale);
+    expect(inOverlay).toBeGreaterThanOrEqual(onCard);
+  });
+}
