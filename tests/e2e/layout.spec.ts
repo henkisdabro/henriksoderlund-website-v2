@@ -36,3 +36,12 @@ test('the social links sit in the same place on the homepage as elsewhere', asyn
   };
   expect(await rightEdge('/')).toBe(await rightEdge('/builds'));
 });
+
+test('the opened menu keeps a usable height at 400% zoom', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto('/');
+  await page.locator('#collapse-btn').click();
+  await expect
+    .poll(async () => (await page.locator('#navigation-box').boundingBox())!.height)
+    .toBeGreaterThan(200);
+});

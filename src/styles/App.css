@@ -402,7 +402,9 @@ a:hover {
   /* Stops short of the viewport rather than filling it: tapping the page
      below the panel is one of the ways to dismiss the menu, and a long
      page list would otherwise leave no page left to tap. The list
-     scrolls inside .nav-box-content, so the cap costs no entries. */
+     scrolls inside .nav-box-content, so the cap costs no entries. In a very
+     short window (300% zoom and up) a usable menu wins over page to tap,
+     hence the 240px minimum. */
   .navigation-box:not(.collapsed) {
     display: flex;
     flex-direction: column;
@@ -411,7 +413,7 @@ a:hover {
     border-radius: 12px;
     top: 22px;
     left: 10px;
-    max-height: calc(100dvh - 180px);
+    max-height: max(calc(100dvh - 180px), min(240px, calc(100dvh - 32px)));
   }
 
   .navigation-box:not(.collapsed) .nav-box-header {
