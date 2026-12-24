@@ -71,7 +71,8 @@ export function getExpertiseMarkdown(): string {
       const platforms = g.platforms
         ? `\n\n${g.platforms.map((set) => `- ${set.label}: ${set.names.join(', ')}`).join('\n')}`
         : '';
-      return `### ${g.name}\n\n${g.description ? `${g.description}\n\n` : ''}${g.skills.map((skill) => (g.core?.includes(skill) ? `- **${skill}**` : `- ${skill}`)).join('\n')}${platforms}`;
+      const proof = g.proof ? `Seen in [${g.proof.text}](https://www.henriksoderlund.com${g.proof.href})\n\n` : '';
+      return `### ${g.name}\n\n${proof}${g.description ? `${g.description}\n\n` : ''}${g.skills.map((skill) => (g.core?.includes(skill) ? `- **${skill}**` : `- ${skill}`)).join('\n')}${platforms}`;
     })
     .join('\n\n');
 

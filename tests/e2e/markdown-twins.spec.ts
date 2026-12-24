@@ -57,3 +57,13 @@ test('/perth-analytics-consultant.md carries the server-side tagging section and
   expect(text).toContain('## How server-side tagging changes the path\n\nFour requests leave the browser');
   expect(text).toContain(`## Start with a conversation\n\n${perthAnalyticsData.cta.paragraph}`);
 });
+
+test('/expertise.md links the work each skill group can be seen in', async ({ request }) => {
+  const text = await (await request.get('/expertise.md')).text();
+  for (const { name, proof } of expertiseData.skills.groups) {
+    if (!proof) continue;
+    expect(text).toContain(
+      `### ${name}\n\nSeen in [${proof.text}](https://www.henriksoderlund.com${proof.href})\n\n`
+    );
+  }
+});
