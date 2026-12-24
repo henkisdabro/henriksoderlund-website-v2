@@ -180,6 +180,9 @@ test('a double click sends one message, and a refresh says it was already sent',
   const disabled = await page.evaluate(() => sessionStorage.getItem('e2e-submit-disabled'));
   expect(disabled, 'the button stayed enabled after the first submit').toBe('true');
 
+  const sentCookie = (await page.context().cookies()).find((c) => c.name === 'contact_sent');
+  expect(sentCookie?.path).toBe('/contact');
+
   // Refreshing the result page resends the same form data and spent token.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Message already sent' })).toBeVisible();

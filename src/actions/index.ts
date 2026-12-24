@@ -140,7 +140,7 @@ export const server = {
         httpOnly: true,
         secure: true,
         sameSite: 'strict',
-        path: '/',
+        path: '/contact',
         maxAge: 60 * 60,
       });
       return { success: true };
