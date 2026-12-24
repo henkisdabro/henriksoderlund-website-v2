@@ -38,3 +38,29 @@ test('the overlay never shows the previous build while the next one loads', asyn
   await expect(overlay.locator('.build-dialog-art svg')).toBeVisible();
   await expect(picture).toBeHidden();
 });
+
+test('the menu is not drawn above the overlay as it opens', async ({ page }) => {
+  // Records which named layers the browser animates when the transition starts.
+  await page.addInitScript(() => {
+    const start = document.startViewTransition;
+    document.startViewTransition = function (update) {
+      const transition = start.call(document, update as ViewTransitionUpdateCallback);
+      transition.ready.then(() => {
+        (window as unknown as { e2eLayers: string }).e2eLayers = document
+          .getAnimations()
+          .map((a) => (a.effect as KeyframeEffect).pseudoElement ?? '')
+          .join(' ');
+      });
+      return transition;
+    };
+  });
+  await page.goto('/builds');
+  await page.getByRole('button', { name: 'View ascribe fullscreen' }).click();
+  const layers = () => page.evaluate(() => (window as unknown as { e2eLayers?: string }).e2eLayers);
+  await expect.poll(layers).toContain('(build-shot)');
+  expect(await layers()).not.toContain('(navigation)');
+
+  // The name is what holds the menu still from one page to the next.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#navigation-box')).toHaveCSS('view-transition-name', 'navigation');
+});

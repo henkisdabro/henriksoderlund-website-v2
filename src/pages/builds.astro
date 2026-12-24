@@ -266,6 +266,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
     const dialogTitle = dialog.querySelector('.build-dialog-title');
     const dialogVisit = document.getElementById('build-dialog-visit');
     const dialogScroll = dialog.querySelector('.build-dialog-scroll');
+    const nav = document.getElementById('navigation-box');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // A refused autoplay (iOS Low Power Mode, for one) is not an error here.
     const play = (video) => video.play().catch(() => {});
@@ -313,6 +314,9 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
       // The card image morphs into the overlay where the browser supports it.
       if (!document.startViewTransition || reducedMotion) return show();
       media.style.viewTransitionName = 'build-shot';
+      // A named menu would be drawn above the overlay. It stays unnamed until
+      // the overlay closes, as a second click can cut this transition short.
+      nav.style.viewTransitionName = 'none';
       document.startViewTransition(show);
     }
 
@@ -327,6 +331,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
       dialogImg.style.viewTransitionName = '';
       dialogVideo.style.viewTransitionName = '';
       dialogArt.style.viewTransitionName = '';
+      nav.style.viewTransitionName = '';
       dialogVideo.pause();
       dialogImg.removeAttribute('src');
     });
