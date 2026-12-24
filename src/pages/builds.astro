@@ -397,10 +397,12 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   gap: 1.25rem;
 }
 
-/* --card-accent renders as text on both theme grounds, so a card may carry a
-   second value for dark. Cards without --card-accent-dark keep the single one. */
+/* A card may carry a second accent for the dark theme; without one it keeps the
+   single value. Most accents are too pale for small text on a light ground, so
+   text there takes a darker mix. */
 .build-card {
   --card-accent: var(--card-accent-light);
+  --card-accent-text: light-dark(color-mix(in srgb, var(--card-accent) 65%, black), var(--card-accent));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -617,7 +619,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--card-accent);
+  color: var(--card-accent-text);
   background: color-mix(in srgb, var(--card-accent) 10%, transparent);
   padding: 0.2rem 0.6rem;
   border-radius: 4px;
@@ -674,14 +676,14 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 }
 
 .build-link {
-  color: var(--card-accent);
+  color: var(--card-accent-text);
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
 }
 
 .build-link:hover {
-  color: var(--card-accent);
+  color: var(--card-accent-text);
   text-decoration: underline;
 }
 
