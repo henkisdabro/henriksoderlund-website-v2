@@ -70,3 +70,23 @@ test('Back leaves the page after the booking popup was opened and closed', async
   await page.evaluate(() => history.back());
   await expect(page).toHaveURL(/\/builds$/);
 });
+
+test('a pressed button keeps its glow under the pointer, a tabbed-to one centres it', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('link', { name: 'Send a Message' });
+  const glowX = () => button.evaluate((el) => el.style.getPropertyValue('--mx'));
+
+  await button.hover({ position: { x: 12, y: 12 } });
+  await expect.poll(glowX).toMatch(/px$/);
+  await page.mouse.down();
+  await expect(button).toBeFocused();
+  expect(await glowX()).toMatch(/px$/);
+
+  // Released off the button, so the press does not follow the link.
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  expect(await glowX()).toBe('');
+});

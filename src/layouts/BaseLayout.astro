@@ -777,7 +777,7 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
         // Keyboard: the light sits in the centre of the focused control.
         document.addEventListener('focusin', function (e) {
           const g = e.target.closest && e.target.closest('[data-glow]');
-          if (g) { g.style.removeProperty('--mx'); g.style.removeProperty('--my'); }
+          if (g && g.matches(':focus-visible')) { g.style.removeProperty('--mx'); g.style.removeProperty('--my'); }
         });
       })();
     </script>
