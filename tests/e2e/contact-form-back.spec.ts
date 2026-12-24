@@ -51,3 +51,15 @@ test('Back after sending gives a form that sends again', async ({ page }) => {
     page.getByRole('heading', { name: /^Message (sent successfully|already sent)$/ })
   ).toBeVisible({ timeout: 20_000 });
 });
+
+test('Back to the result page does not count the lead again', async ({ page }) => {
+  const leads = () =>
+    page.evaluate(() => (window.dataLayer ?? []).filter((e) => e.event === 'generate_lead').length);
+  await sendMessage(page);
+  expect(await leads()).toBe(1);
+
+  await page.goto('/privacy');
+  await page.goBack();
+  await expect(sent(page)).toBeVisible();
+  expect(await leads()).toBe(0);
+});
