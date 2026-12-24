@@ -14,3 +14,27 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     expect(top).toBeLessThan(viewport.height / 2);
   });
 }
+
+test('the overlay never shows the previous build while the next one loads', async ({ page }) => {
+  await page.goto('/builds');
+  const overlay = page.locator('#build-dialog');
+  const picture = overlay.locator('.build-dialog-scroll > img');
+  const height = () => picture.evaluate((el) => el.getBoundingClientRect().height);
+
+  await page.getByRole('button', { name: 'View ascribe fullscreen' }).click();
+  await expect.poll(height).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(overlay).toBeHidden();
+
+  const dashboards = page.getByRole('button', { name: 'Performance Dashboards fullscreen' });
+  const held = await dashboards.getAttribute('data-full');
+  await page.route(`**${held}`, () => {});
+  await dashboards.click();
+  await expect(overlay).toBeVisible();
+  expect(await height()).toBe(0);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'View Bills Automation fullscreen' }).click();
+  await expect(overlay.locator('.build-dialog-art svg')).toBeVisible();
+  await expect(picture).toBeHidden();
+});

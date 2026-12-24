@@ -328,6 +328,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
       dialogVideo.style.viewTransitionName = '';
       dialogArt.style.viewTransitionName = '';
       dialogVideo.pause();
+      dialogImg.removeAttribute('src');
     });
 
     // Screen recordings play only while their card is on screen, and stay on
