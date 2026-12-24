@@ -105,3 +105,16 @@ test('open source tiles stay inside their column at 320px', async ({ page }) => 
   expect(overhang.length).toBeGreaterThan(0);
   expect(Math.max(...overhang)).toBeLessThanOrEqual(0.5);
 });
+
+test('every build prints with its picture and at full strength', async ({ page }) => {
+  await page.goto('/builds');
+  await page.emulateMedia({ media: 'print' });
+  const cards = await page.locator('.build-card').evaluateAll((els) =>
+    els.map((card) => ({
+      picture: getComputedStyle(card.querySelector('.build-shot')!).display,
+      fade: getComputedStyle(card).animationName,
+    })),
+  );
+  expect(cards.length).toBeGreaterThan(0);
+  for (const card of cards) expect(card).toEqual({ picture: 'flex', fade: 'none' });
+});

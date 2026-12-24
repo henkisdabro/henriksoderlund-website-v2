@@ -1013,5 +1013,30 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   .build-dialog {
     display: none !important;
   }
+
+  .build-card {
+    animation: none;
+    break-inside: avoid;
+  }
+
+  /* The picture is a button, which App.css hides in print. */
+  .build-shot {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  .build-card--featured {
+    flex-direction: row;
+  }
+
+  .build-card--featured .build-shot {
+    flex: 0 0 36%;
+  }
+
+  /* Links print their address, which is too long for the narrower column. */
+  .build-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 </style>
