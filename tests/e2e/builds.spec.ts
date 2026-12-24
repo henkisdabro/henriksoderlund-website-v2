@@ -118,3 +118,18 @@ test('every build prints with its picture and at full strength', async ({ page }
   expect(cards.length).toBeGreaterThan(0);
   for (const card of cards) expect(card).toEqual({ picture: 'flex', fade: 'none' });
 });
+
+test('the overlay picture can be reached by keyboard, after the visit link or close button', async ({ page }) => {
+  await page.goto('/builds');
+  const overlay = page.locator('#build-dialog');
+  // Safari does not make a scrolling area focusable by itself.
+  await expect(overlay.locator('.build-dialog-scroll')).toHaveAttribute('tabindex', '0');
+
+  await page.getByRole('button', { name: 'View ascribe fullscreen' }).click();
+  await expect(overlay.getByRole('region', { name: 'Build preview' })).toBeVisible();
+  await expect(overlay.getByRole('link', { name: 'Visit ascribe' })).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'View Bills Automation fullscreen' }).click();
+  await expect(overlay.getByRole('button', { name: 'Close fullscreen view' })).toBeFocused();
+});
