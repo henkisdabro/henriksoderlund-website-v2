@@ -7,6 +7,7 @@ import { test, expect } from './fixtures';
 const LINKS = [
   { from: '/', href: '/perth-analytics-consultant', text: 'GA4 & analytics in Perth' },
   { from: '/expertise', href: '/perth-analytics-consultant', text: 'GA4 and server-side tagging in Perth' },
+  { from: '/expertise', href: '/consultancy#case-study', text: 'Seen in the consultancy case study' },
   { from: '/consultancy', href: '/perth-analytics-consultant', text: 'GA4, server-side tagging and data modelling for Perth and WA businesses' },
   { from: '/consultancy', href: '/perth-analytics-consultant', text: 'analytics and data consulting for WA businesses' },
   { from: '/work-experience', href: '/perth-analytics-consultant', text: 'advanced analytics and measurement frameworks' },

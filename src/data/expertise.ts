@@ -65,7 +65,7 @@ export const expertiseData = {
         name: 'Leadership & Strategy',
         description: 'I build, mentor, and lead high-performance teams while driving exceptional client relationships and stakeholder engagement. My approach combines systematic people development with strategic business alignment - growing teams and businesses together.',
         skills: ['Team Building, Restructuring & Scaling', 'Mentoring & Coaching (20+)', 'Hiring & Interview Process Design', 'Performance Management', 'Change Management & Training Programs', 'Executive Stakeholder Communication', 'Client Pitches & Presentations', 'Conference Speaking'],
-        proof: { text: 'the consultancy case study', href: '/consultancy' },
+        proof: { text: 'the consultancy case study', href: '/consultancy#case-study' },
       },
       {
         id: 'range',
