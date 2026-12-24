@@ -319,6 +319,16 @@ test('a message under 10 characters is stopped in the browser, and the server ke
   });
 });
 
+test('the fields are large enough that iOS Safari does not zoom in on them', async ({ page }) => {
+  await page.goto('/contact');
+  for (const width of [390, 874]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const label of ['Name', 'Email', 'Message']) {
+      await expect(page.getByLabel(label), `${label} at ${width}px`).toHaveCSS('font-size', '16px');
+    }
+  }
+});
+
 test.describe('the synthetic check used against production', () => {
   // Port 8802's always-fail secret answers siteverify exactly as a valid
   // production secret answers a dummy token: `invalid-input-response`.
