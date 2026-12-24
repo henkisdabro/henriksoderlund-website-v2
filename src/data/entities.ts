@@ -143,14 +143,6 @@ export const ENTITIES: Record<string, EntityRef> = {
       'https://en.wikipedia.org/wiki/AI-assisted_software_development',
     ],
   },
-  promptEngineering: {
-    '@type': 'Thing',
-    name: 'Prompt engineering',
-    sameAs: [
-      'https://www.wikidata.org/wiki/Q108941486',
-      'https://en.wikipedia.org/wiki/Prompt_engineering',
-    ],
-  },
   largeLanguageModel: {
     '@type': 'Thing',
     name: 'Large language model',
