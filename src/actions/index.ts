@@ -43,8 +43,10 @@ export const server = {
       email: z
         .email({ error: 'Please enter a valid email address' })
         .max(200, 'Email must be 200 characters or fewer'),
+      // A form posts each line break as two characters; the browser counts one.
       message: z
         .string()
+        .overwrite((value) => value.replace(/\r\n/g, '\n'))
         .min(10, 'Message must be at least 10 characters')
         .max(2000, 'Message must be 2000 characters or fewer'),
       // Absent, not just empty, when the Turnstile widget never rendered.

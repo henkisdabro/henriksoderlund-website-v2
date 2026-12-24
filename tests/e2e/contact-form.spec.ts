@@ -101,6 +101,15 @@ test('a visitor message is emailed to Henrik and counted as a lead', async ({ pa
   expect(await cspViolations(page)).toEqual([]);
 });
 
+test('a 2,000-character message with line breaks is sent', async ({ page }) => {
+  const message = `${`${'x'.repeat(99)}\n`.repeat(19)}${'x'.repeat(100)}`;
+  const emails = watchEmails(PASSES);
+  await submitForm(page, PASSES, { ...visitor, message });
+
+  await expect(page.getByRole('heading', { name: 'Message sent successfully' })).toBeVisible();
+  expect((await emails.one()).text).toContain(message);
+});
+
 test('a double click sends one message, and a refresh says it was already sent', async ({ page }) => {
   const emails = watchEmails(PASSES);
   const posts = watchPosts(page);
@@ -213,7 +222,8 @@ test('when sending fails the visitor gets the direct address and the failure is 
 
 test('a message under 10 characters is stopped in the browser, and the server keeps the input when it rejects one', async ({ page }) => {
   // Quotes and angle brackets prove the kept values are escaped, not injected.
-  const short = { name: 'Ada "Countess" <Lovelace>', email: visitor.email, message: 'Hi Henrik' };
+  // The message is 9 characters, and 10 as posted: a form sends a line break as two.
+  const short = { name: 'Ada "Countess" <Lovelace>', email: visitor.email, message: 'Hi\nHenrik' };
   const emails = watchEmails(PASSES);
   const posts = watchPosts(page);
 
