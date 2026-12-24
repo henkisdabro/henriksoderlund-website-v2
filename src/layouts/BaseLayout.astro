@@ -787,7 +787,7 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
       (function () {
         const CALENDLY_HOST = calendlyHost;
         const dialog = document.getElementById('booking-dialog');
-        const frame = dialog.querySelector('iframe');
+        let frame = dialog.querySelector('iframe');
 
         // The CTA that opened the popup, kept so the booking it leads to can
         // be credited to it. Cleared once that booking is measured.
@@ -899,12 +899,18 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
           });
         }
         // Unloading the frame stops Calendly and makes the next open start
-        // fresh. It waits out the closing fade, which would otherwise show an
-        // emptied frame (there is none to wait for where the exit cannot be
-        // animated), and stands down if the popup was reopened meanwhile.
+        // fresh. It is swapped for an empty copy: loading and emptying the same
+        // frame adds history entries, and Back would step through those. It
+        // waits out the closing fade, which would otherwise show an emptied
+        // frame (there is none to wait for where the exit cannot be animated),
+        // and stands down if the popup was reopened meanwhile.
         dialog.addEventListener('close', function () {
           Promise.allSettled(dialog.getAnimations().map(function (a) { return a.finished; })).then(function () {
-            if (!dialog.open) frame.removeAttribute('src');
+            if (dialog.open) return;
+            const fresh = frame.cloneNode();
+            fresh.removeAttribute('src');
+            frame.replaceWith(fresh);
+            frame = fresh;
           });
         });
 

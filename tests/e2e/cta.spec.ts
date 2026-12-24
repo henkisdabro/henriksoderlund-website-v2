@@ -51,3 +51,22 @@ for (const path of ['/', '/consultancy', '/perth-analytics-consultant']) {
     await expect(page.getByRole('button', { name: 'Send Message' })).toBeVisible();
   });
 }
+
+test('Back leaves the page after the booking popup was opened and closed', async ({ page, context }) => {
+  await context.route(/calendly\.com/, (route) => route.fulfill({ contentType: 'text/html', body: '<p>Pick a time</p>' }));
+  await page.goto('/builds');
+  await page.goto('/');
+
+  const dialog = page.locator('#booking-dialog');
+  for (let i = 0; i < 2; i++) {
+    await page.locator(`a[href="${CALENDLY_URL}"]`).first().click();
+    await expect(dialog.frameLocator('iframe').getByText('Pick a time')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog.locator('iframe')).not.toHaveAttribute('src');
+  }
+
+  // Not goBack(): it waits for the page itself to navigate, and the fault is
+  // that only the hidden frame does.
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/builds$/);
+});
