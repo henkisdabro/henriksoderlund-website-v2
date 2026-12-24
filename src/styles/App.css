@@ -660,6 +660,10 @@ a:hover {
     }
   }
 
+  :root {
+    color-scheme: light !important;
+  }
+
   /* Reset and base styles for print */
   * {
     -webkit-print-color-adjust: exact !important;
