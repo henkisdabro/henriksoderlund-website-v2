@@ -1,6 +1,8 @@
 import { test, expect } from './fixtures';
 import { consultationData } from '../../src/data/consultation';
 import { expertiseData } from '../../src/data/expertise';
+import { perthAnalyticsData } from '../../src/data/perthAnalytics';
+import { CALENDLY_URL } from '../../src/data/links';
 
 // The .md twins are each page's plain-text version and feed /llms-full.txt,
 // so they must carry what the HTML page shows.
@@ -40,4 +42,18 @@ test('/perth-analytics-consultant.md links each thing it invites the reader to c
   expect(text).toContain('[IPmeta Tag Template](https://github.com/henkisdabro/gtm-templates-ipmeta-ga4)');
   expect(text).toContain('[ascribe.to](https://ascribe.to)');
   expect(text).toContain('[Agency automation build](https://www.henriksoderlund.com/consultancy#case-study)');
+});
+
+for (const path of ['/consultancy.md', '/perth-analytics-consultant.md']) {
+  test(`${path} links the booking page and the contact form`, async ({ request }) => {
+    const text = await (await request.get(path)).text();
+    expect(text).toContain(`](${CALENDLY_URL})`);
+    expect(text).toContain('](https://www.henriksoderlund.com/contact)');
+  });
+}
+
+test('/perth-analytics-consultant.md carries the server-side tagging section and the closing invitation', async ({ request }) => {
+  const text = await (await request.get('/perth-analytics-consultant.md')).text();
+  expect(text).toContain('## How server-side tagging changes the path\n\nFour requests leave the browser');
+  expect(text).toContain(`## Start with a conversation\n\n${perthAnalyticsData.cta.paragraph}`);
 });

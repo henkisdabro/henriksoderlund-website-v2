@@ -197,13 +197,16 @@ ${qualityGuarantee.paragraph}
 ## ${faq.title}
 
 ${faqItems}
+
+- [Book a Discovery Call](${CALENDLY_URL})
+- [Send a Message](https://www.henriksoderlund.com/contact)
 `;
 }
 
 export function getPerthAnalyticsMarkdown(): string {
   const {
     hero, ladder, proof, deliverables, objections, credentials,
-    localContext, audience, services, diagnostics, engagement, faq,
+    localContext, audience, services, diagnostics, engagement, faq, cta,
   } = perthAnalyticsData;
 
   const stages = ladder.stages
@@ -295,6 +298,10 @@ ${diagnostics.intro}
 
 ${symptoms}
 
+## How server-side tagging changes the path
+
+Four requests leave the browser and most get blocked. One request leaves instead, to a subdomain of your own domain, and the forwarding happens server-side.
+
 ## ${deliverables.title}
 
 ${deliverables.intro}
@@ -330,6 +337,13 @@ ${models}
 ## ${faq.title}
 
 ${faqItems}
+
+## ${cta.title}
+
+${cta.paragraph}
+
+- [Book a Discovery Call](${CALENDLY_URL})
+- [Send a Message](https://www.henriksoderlund.com/contact)
 `;
 }
 
