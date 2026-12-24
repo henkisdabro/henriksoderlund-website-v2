@@ -258,21 +258,21 @@ const faqSchema = {
       <h2 id="how-server-side-tagging-works"><span class="section-icon" aria-hidden="true" set:html={sectionIcons.cpu} />How server-side tagging changes the path</h2>
       <p class="perth-intro">Four requests leave the browser and most get blocked. One request leaves instead, to a subdomain of your own domain, and the forwarding happens server-side.</p>
       <div class="perth-diagram">
-        <svg viewBox="0 0 720 178" role="img" aria-label="Diagram comparing browser-side tagging, where three of four vendor requests are blocked, with server-side tagging, where a single request to a first-party subdomain is forwarded on to all four vendors.">
+        <svg viewBox="0 0 720 180" role="img" aria-label="Diagram comparing browser-side tagging, where three of four vendor requests are blocked, with server-side tagging, where a single request to a first-party subdomain is forwarded on to all four vendors.">
           <text x="0" y="12" class="dg-eyebrow">BEFORE</text>
           <rect x="0" y="22" width="104" height="48" rx="6" class="dg-box-soft" />
           <text x="52" y="42" text-anchor="middle" class="dg-strong">Visitor</text>
           <text x="52" y="58" text-anchor="middle" class="dg-small">browser</text>
           <g class="dg-line-dead" fill="none">
             <path d="M104 36 C 150 36, 165 22, 210 22" />
-            <path d="M104 42 C 150 42, 165 40, 210 40" />
-            <path d="M104 50 C 150 50, 165 58, 210 58" />
-            <path d="M104 56 C 150 56, 165 76, 210 76" />
+            <path d="M104 42 C 150 42, 165 44, 210 44" />
+            <path d="M104 50 C 150 50, 165 66, 210 66" />
+            <path d="M104 56 C 150 56, 165 88, 210 88" />
           </g>
           <g class="dg-cross">
-            <path d="M152 16 l10 10 M162 16 l-10 10" />
-            <path d="M152 35 l10 10 M162 35 l-10 10" />
-            <path d="M152 64 l10 10 M162 64 l-10 10" />
+            <path d="M152 24 l10 10 M162 24 l-10 10" />
+            <path d="M152 38 l10 10 M162 38 l-10 10" />
+            <path d="M152 53 l10 10 M162 53 l-10 10" />
           </g>
           <rect x="210" y="12" width="150" height="20" rx="4" class="dg-box-blocked" />
           <text x="221" y="26" class="dg-blocked">GA4 - blocked</text>
