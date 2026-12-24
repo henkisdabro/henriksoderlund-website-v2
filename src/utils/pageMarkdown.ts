@@ -11,6 +11,7 @@ export function getHomeMarkdown(): string {
 Independent consultant in Perth. I work out what is slowing a business down, then build the fix - usually some mix of automation, data and software.
 
 - [Book a discovery call](${CALENDLY_URL})
+- [Send a Message](https://www.henriksoderlund.com/contact)
 
 ## What clients bring me
 
@@ -382,7 +383,7 @@ Whether you have a specific project in mind or simply want to explore how techno
 
 ## What to Expect
 
-Fill out the contact form on the website and I'll get back to you within one business day. For a more in-depth conversation, book a complimentary 30-minute discovery call via Calendly.
+Fill out the [contact form](https://www.henriksoderlund.com/contact) on the website and I'll get back to you within one business day. For a more in-depth conversation, book a complimentary 30-minute discovery call via Calendly.
 
 ## Based In
 

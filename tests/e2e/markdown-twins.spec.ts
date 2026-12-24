@@ -44,7 +44,7 @@ test('/perth-analytics-consultant.md links each thing it invites the reader to c
   expect(text).toContain('[Agency automation build](https://www.henriksoderlund.com/consultancy#case-study)');
 });
 
-for (const path of ['/consultancy.md', '/perth-analytics-consultant.md']) {
+for (const path of ['/index.html.md', '/consultancy.md', '/perth-analytics-consultant.md', '/contact.md']) {
   test(`${path} links the booking page and the contact form`, async ({ request }) => {
     const text = await (await request.get(path)).text();
     expect(text).toContain(`](${CALENDLY_URL})`);
