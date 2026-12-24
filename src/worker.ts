@@ -304,6 +304,7 @@ export default {
       // so the restored page's nonce is no more exposed than it was in use.
       headers.set('Cache-Control', 'private, no-cache');
       headers.set('CDN-Cache-Control', 'no-store');
+      headers.delete('ETag');
 
       const prepared = new Response(response.body, {
         status: response.status,

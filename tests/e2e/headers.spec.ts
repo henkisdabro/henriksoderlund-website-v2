@@ -22,10 +22,11 @@ for (const path of HTML) {
 }
 
 for (const path of HTML) {
-  test(`${path} lets the browser keep the page but never the edge`, async ({ request }) => {
+  test(`${path} lets the browser keep the page but never the edge, with no ETag`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
     expect(headers['cache-control']).toBe('private, no-cache');
     expect(headers['cdn-cache-control']).toBe('no-store');
+    expect(headers['etag']).toBeUndefined();
   });
 }
 
