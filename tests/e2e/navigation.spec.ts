@@ -100,3 +100,10 @@ test('phone: tabbing past the open menu closes it', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expectMenu(page, 'closed');
 });
+
+test('the menu names the open page to screen readers', async ({ page }) => {
+  await page.goto('/builds');
+  const current = page.locator('#navigation-box [aria-current="page"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveAttribute('href', '/builds');
+});

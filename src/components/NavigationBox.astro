@@ -47,7 +47,7 @@ const pages = [
       <ul class="nav-list" aria-labelledby="nav-pages-label">
         {pages.map((page) => (
           <li class={pathname === page.path ? 'active' : ''}>
-            <a href={page.path} class="nav-page-link">
+            <a href={page.path} class="nav-page-link" aria-current={pathname === page.path ? 'page' : undefined}>
               <span class="nav-icon" aria-hidden="true" set:html={icons[page.path]} />
               {page.name}
             </a>
