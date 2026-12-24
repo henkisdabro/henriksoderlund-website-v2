@@ -130,6 +130,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
       <div class="builds-list">
         {projects.map((project, i) => (
           <article
+            id={project.id}
             class={`build-card${project.featured ? ' build-card--featured' : ''}${project.tallImage ? ' build-card--tall' : ''}${project.hoverVideoSrc ? ' build-card--hover-video' : ''}${project.videoSrc ? ' build-card--video' : ''}${project.art ? ' build-card--art' : ''}`}
             style={`--card-accent-light: ${project.accentColour}${project.accentColourDark ? `; --card-accent-dark: ${project.accentColourDark}` : ''}`}
           >
@@ -184,7 +185,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
             </button>
             <div class="build-body">
               <span class="build-type">{project.type}</span>
-              <h3 id={project.id}>{project.title}</h3>
+              <h3>{project.title}</h3>
               <p class="build-tagline">{project.tagline}</p>
               <p class="build-description">{project.description}</p>
               <div class="build-tags">
@@ -399,7 +400,15 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   border: 1px solid var(--color-border-primary);
   border-radius: 12px;
   overflow: hidden;
+  scroll-margin-top: 1.5rem;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+@media (max-width: 1024px) {
+  /* Clears the collapsed nav button, as the heading rule in App.css does. */
+  .build-card {
+    scroll-margin-top: 5rem;
+  }
 }
 
 :root[data-theme="dark"] .build-card {
