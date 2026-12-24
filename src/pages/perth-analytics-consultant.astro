@@ -257,7 +257,7 @@ const faqSchema = {
     <section class="perth-section">
       <h2 id="how-server-side-tagging-works"><span class="section-icon" aria-hidden="true" set:html={sectionIcons.cpu} />How server-side tagging changes the path</h2>
       <p class="perth-intro">Four requests leave the browser and most get blocked. One request leaves instead, to a subdomain of your own domain, and the forwarding happens server-side.</p>
-      <div class="perth-diagram">
+      <div class="perth-diagram" tabindex="0" role="region" aria-label="Server-side tagging diagram">
         <svg viewBox="0 0 720 180" role="img" aria-label="Diagram comparing browser-side tagging, where three of four vendor requests are blocked, with server-side tagging, where a single request to a first-party subdomain is forwarded on to all four vendors.">
           <text x="0" y="12" class="dg-eyebrow">BEFORE</text>
           <rect x="0" y="22" width="104" height="48" rx="6" class="dg-box-soft" />

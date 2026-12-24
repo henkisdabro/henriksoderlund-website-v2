@@ -40,3 +40,9 @@ test('no skill on the expertise page is cut off on a 320px phone in the dark the
   );
   expect(overruns).toEqual([]);
 });
+
+test('the Perth diagram can be reached by keyboard in a window too narrow for it', async ({ page }) => {
+  await page.goto('/perth-analytics-consultant');
+  // Safari does not make a scrolling area focusable by itself.
+  await expect(page.getByRole('region', { name: 'Server-side tagging diagram' })).toHaveAttribute('tabindex', '0');
+});
