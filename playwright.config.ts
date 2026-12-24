@@ -11,7 +11,7 @@ const ALWAYS_FAILS = '2x0000000000000000000000000000000AA';
 const serve = (port: number, ...args: string[]) => ({
   command: `node tests/e2e/serve-worker.mjs ${port} ${args.join(' ')}`,
   url: `http://127.0.0.1:${port}/health`,
-  reuseExistingServer: !process.env.CI,
+  reuseExistingServer: false,
   timeout: 120_000,
 });
 

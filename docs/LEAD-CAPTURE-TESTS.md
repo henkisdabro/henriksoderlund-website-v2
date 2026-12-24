@@ -30,7 +30,7 @@ A real browser fills the real form. The stand-ins are Turnstile's official test 
 
 Reply-To is the one field the simulator does not record, so no local test covers it.
 
-The three ports are fixed, and outside CI `reuseExistingServer` attaches to any server already listening on them. Two worktrees running the suite at once therefore test each other's build, with no error: run one at a time. A fresh worktree also needs `.dev.vars` copied in and `pnpm install` before it can build.
+The three ports are fixed, and a run stops with an "already used" error if one of them is busy: stop the server left there first. Run one suite at a time: a second run in the same worktree still clears the first one's logs. A fresh worktree also needs `.dev.vars` copied in and `pnpm install` before it can build.
 
 ## Production target
 
