@@ -610,8 +610,13 @@ const faqSchema = {
   color: var(--color-accent);
 }
 
-/* A folded row still prints. */
+/* A folded row still prints, and so does its heading: App.css hides every
+   button in print. */
 @media print {
+  .fold-trigger {
+    display: inline !important;
+  }
+
   .fold-panel[hidden] {
     display: block !important;
     content-visibility: visible !important;
