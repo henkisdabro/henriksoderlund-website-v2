@@ -45,3 +45,14 @@ test('the opened menu keeps a usable height at 400% zoom', async ({ page }) => {
     .poll(async () => (await page.locator('#navigation-box').boundingBox())!.height)
     .toBeGreaterThan(200);
 });
+
+test('the menu icon shows in high contrast mode', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/');
+  const background = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect
+    .poll(() => background('.hamburger-icon span'))
+    .not.toBe(await background('.nav-box-header'));
+});

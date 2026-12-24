@@ -213,6 +213,12 @@ a:hover {
   transform-origin: center;
 }
 
+@media (forced-colors: active) {
+  .hamburger-icon span {
+    background-color: ButtonText;
+  }
+}
+
 /* Collapsed state - hamburger */
 .navigation-box.collapsed .hamburger-icon span:nth-child(1) {
   transform: translateY(0);
