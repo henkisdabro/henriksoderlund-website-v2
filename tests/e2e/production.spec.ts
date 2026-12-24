@@ -19,7 +19,7 @@ test('the live contact form loads its Turnstile challenge under the site CSP', a
   expect(await cspViolations(page)).toEqual([]);
 });
 
-test('a synthetic submission gets through Turnstile verification and Email Service', async ({ request }) => {
+test('a synthetic submission gets through Turnstile verification and Email Service', async () => {
   const token = process.env.CONTACT_SYNTHETIC_TOKEN;
   test.skip(!token && !process.env.CI, 'CONTACT_SYNTHETIC_TOKEN not set locally');
   expect(token, 'CONTACT_SYNTHETIC_TOKEN secret missing in CI').toBeTruthy();
@@ -28,16 +28,19 @@ test('a synthetic submission gets through Turnstile verification and Email Servi
   // the sending domain is verified, and Email Service accepted the message
   // (to the filtered admin+synthetic alias). Any failure carries its reason,
   // e.g. "Failed to send email (E_SENDER_NOT_VERIFIED)".
-  const res = await request.post('/_actions/contact', {
+  // Node's fetch on purpose: Playwright's `request` copies its headers into the
+  // trace files.
+  const res = await fetch('https://www.henriksoderlund.com/_actions/contact', {
+    method: 'POST',
     headers: { Origin: 'https://www.henriksoderlund.com', 'X-Synthetic-Check': token! },
-    form: {
+    body: new URLSearchParams({
       name: 'Synthetic check',
       email: 'synthetic-check@henriksoderlund.com',
       message: `Automated check from GitHub Actions run ${process.env.GITHUB_RUN_ID ?? 'local'}.`,
       'cf-turnstile-response': 'synthetic-check',
-    },
+    }),
   });
-  expect(res.status(), await res.text()).toBe(200);
+  expect(res.status, await res.text()).toBe(200);
 });
 
 test('the Calendly event behind the booking CTA has bookable times', async ({ page }) => {
