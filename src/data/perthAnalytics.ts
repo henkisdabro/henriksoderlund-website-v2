@@ -23,7 +23,7 @@ export const perthAnalyticsData = {
         blurb: 'Collect it correctly, once.',
         items: [
           'GA4 implementation and repair',
-          'Server-side tagging (GTM SS)',
+          'Server-side tagging (sGTM)',
           'Meta CAPI and offline conversions',
           'Consent Mode v2',
         ],

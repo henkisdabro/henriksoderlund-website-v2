@@ -43,7 +43,7 @@ export const consultationData = {
         description: 'Measurement frameworks that drive real decisions, not dashboards that gather dust.',
         outcomes: [
           'GA4 enterprise implementations with custom reporting and conversion optimisation',
-          'Server-side tracking (GTM SS, Meta CAPI) for accurate attribution in a cookieless world',
+          'Server-side tagging (sGTM, Meta CAPI) for accurate attribution in a cookieless world',
           'Advanced measurement planning with KPI mapping and implementation',
           'Business intelligence dashboards with real-time performance monitoring',
         ],

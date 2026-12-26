@@ -47,7 +47,7 @@ specific set of named platforms:
 
 - Google Analytics 4 (GA4) - enterprise implementations, custom reporting,
   conversion tracking and data quality remediation.
-- Google Tag Manager, including server-side Google Tag Manager (GTM SS) and
+- Google Tag Manager, including server-side Google Tag Manager (sGTM) and
   Meta Conversions API, for first-party attribution without third-party cookies.
 - BigQuery - SQL modelling over the GA4 export, ETL and data pipeline design.
 - Looker Studio - executive and business intelligence dashboards built on
