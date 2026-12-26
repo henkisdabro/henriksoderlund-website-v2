@@ -3,18 +3,6 @@
   "name": "henriksoderlund-website",
   "description": "Henrik Söderlund's personal website - Independent Technology Consultant. Built with Astro 7, TypeScript, and deployed on Cloudflare Workers.",
   "version": "3.0.0",
-  "cloudflare": {
-    "label": "henriksoderlund-website",
-    "products": [
-      "Workers"
-    ],
-    "categories": [],
-    "icon_urls": [
-      "https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/5ca0ca32-e897-4699-d4c1-6b680512f000/public"
-    ],
-    "preview_image_url": "https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/fc7b4b62-442b-4769-641b-ad4422d74300/public",
-    "publish": true
-  },
   "dependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/cloudflare": "14.4.10",
@@ -34,13 +22,11 @@
     "dev": "node scripts/build-depth-grain.mjs && astro dev",
     "build": "node scripts/build-depth-grain.mjs && astro check && astro build && node scripts/patch-wrangler.mjs && node scripts/strip-prerender-nonce.mjs && node scripts/minify-inline-scripts.mjs && node scripts/verify-build.mjs",
     "preview": "astro preview",
-    "check": "pnpm run build",
-    "deploy": "node scripts/build-depth-grain.mjs && astro build && node scripts/patch-wrangler.mjs && node scripts/strip-prerender-nonce.mjs && node scripts/minify-inline-scripts.mjs && node scripts/verify-build.mjs && wrangler deploy",
     "lint": "oxlint",
     "test:e2e": "pnpm run lint && pnpm run build && playwright test",
     "test:prod": "E2E_TARGET=production playwright test",
     "cf-typegen": "wrangler types --env-file .dev.vars.example"
   },
   "type": "module",
-  "packageManager": "pnpm@12.3.4+sha512.961aa41fb077da3a04a441d9f8e15ebc0c96da8ef710b2eb67bf9ee7cb0610eabd48f1fd85f51cffe73846785fa0f87c56a3a872a1d893f8446741b5cce45457"
+  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 }
