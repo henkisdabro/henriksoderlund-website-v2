@@ -68,6 +68,9 @@ const pages = [
     const STORAGE_KEY = 'nav-collapsed';
     const NARROW_MAX_WIDTH = 1024;
     const NARROW_QUERY = '(max-width: ' + NARROW_MAX_WIDTH + 'px)';
+    // Up to here the open menu covers the start of the 800px text column. The
+    // figure includes 15px for a classic scrollbar, which media queries ignore.
+    const CROWDED_QUERY = '(max-width: 1335px)';
 
     // Storage is a progressive enhancement: Safari's "Block All Cookies",
     // Firefox with storage disabled and kiosk profiles all throw a
@@ -91,10 +94,13 @@ const pages = [
     // matchMedia is the primitive for breakpoint crossings, but it is guarded
     // the same way storage is: without it the nav simply stops re-seeding.
     let narrowMQ = null;
+    let crowdedMQ = null;
     try {
       narrowMQ = window.matchMedia(NARROW_QUERY);
+      crowdedMQ = window.matchMedia(CROWDED_QUERY);
     } catch {
       narrowMQ = null;
+      crowdedMQ = null;
     }
 
     function isNarrow() {
@@ -120,9 +126,12 @@ const pages = [
     // Up to the breakpoint the box is a transient overlay on top of the page, so
     // it always starts closed and its state is never stored: a stored open state
     // would reopen it over whatever the visitor navigated to. Above the
-    // breakpoint it is a sidebar in the gutter, open unless the visitor closed it.
+    // breakpoint the visitor's last choice holds; without one it starts open
+    // only where the gutter has room for it.
     function seed() {
-      isCollapsed = isNarrow() || readStored() === 'true';
+      const stored = readStored();
+      const startsClosed = stored === null ? Boolean(crowdedMQ && crowdedMQ.matches) : stored === 'true';
+      isCollapsed = isNarrow() || startsClosed;
       applyCollapseState();
     }
 
@@ -130,6 +139,7 @@ const pages = [
 
     if (narrowMQ && narrowMQ.addEventListener) {
       narrowMQ.addEventListener('change', seed);
+      crowdedMQ.addEventListener('change', seed);
     }
 
     // Back can restore this page as it was left, from the back/forward cache,

@@ -388,10 +388,6 @@ a:hover {
 }
 
 /* Responsive adjustments */
-@media (min-width: 1025px) {
-  /* Keep content centered - navigation box will overlay */
-}
-
 @media (max-width: 1024px) {
   .navigation-box {
     position: fixed;

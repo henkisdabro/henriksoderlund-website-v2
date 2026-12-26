@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
 // Up to 1024px wide the menu is an overlay on top of the page; above that it is
-// a sidebar whose state is kept for the session.
+// a sidebar whose state is kept for the session. Up to 1335px the open sidebar
+// covers the start of the text, so there it starts closed.
 // Runs against the local build before deploy and against production after it.
 
 // Full Chrome with the bfcache on, for the reason given in bfcache.spec.ts.
@@ -45,11 +46,29 @@ test('phone: Escape, a tap on the page and a page link close the menu', async ({
   await expectMenu(page, 'closed');
 });
 
+test('the menu starts closed where it would cover the text, and open where it fits', async ({ page }) => {
+  await page.setViewportSize({ width: 1335, height: 800 });
+  await page.goto('/expertise');
+  await expectMenu(page, 'closed');
+  await turn(page, { width: 1336, height: 800 });
+  await expectMenu(page, 'open');
+  const menu = (await page.locator('#navigation-box').boundingBox())!;
+  const heading = (await page.locator('h1').boundingBox())!;
+  expect(menu.x + menu.width).toBeLessThanOrEqual(heading.x);
+});
+
+test('small laptop: a menu opened by hand stays open on the next page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expectMenu(page, 'closed');
+  await menuButton(page).click();
+  await page.goto('/expertise');
+  await expectMenu(page, 'open');
+});
+
 test('tablet: a menu opened in landscape closes in portrait and is back in landscape', async ({ page }) => {
   await page.setViewportSize(LANDSCAPE);
   await page.goto('/');
-  await expectMenu(page, 'open');
-  await menuButton(page).click();
   await expectMenu(page, 'closed');
   await menuButton(page).click();
   await expectMenu(page, 'open');
@@ -63,6 +82,7 @@ test('tablet: a menu opened in landscape closes in portrait and is back in lands
 test('tablet: a menu closed by hand stays closed on both turns', async ({ page }) => {
   await page.setViewportSize(LANDSCAPE);
   await page.goto('/');
+  await menuButton(page).click();
   await expectMenu(page, 'open');
   await menuButton(page).click();
   await expectMenu(page, 'closed');
@@ -74,6 +94,7 @@ test('tablet: a menu closed by hand stays closed on both turns', async ({ page }
 });
 
 test('Back keeps the menu closed after it was closed on the next page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expectMenu(page, 'open');
   await page.goto('/expertise');
