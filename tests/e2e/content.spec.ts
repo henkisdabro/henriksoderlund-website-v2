@@ -1,7 +1,5 @@
 import { test, expect } from './fixtures';
 
-// Runs against the local build before deploy and against production after it.
-
 test('the Perth page prints its service and symptom headings', async ({ page }) => {
   await page.goto('/perth-analytics-consultant');
   await page.emulateMedia({ media: 'print' });

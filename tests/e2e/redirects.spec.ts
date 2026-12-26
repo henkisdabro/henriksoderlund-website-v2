@@ -2,7 +2,6 @@ import { test, expect } from './fixtures';
 
 // Redirect, trailing-slash and 410 handling in src/worker.ts. Each legacy URL
 // must resolve in one hop, keeping campaign parameters and dropping the rest.
-// Runs against the local build before deploy and against production after it.
 const REDIRECTS: [string, string][] = [
   ['/skills', '/expertise'],
   ['/skills/', '/expertise'],

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { expect } from '@playwright/test';
 
-export type SentEmail = { from: string; to: string; subject: string; text: string };
+type SentEmail = { from: string; to: string; subject: string; text: string };
 
 const SEND = /send_email binding called with MessageBuilder:\nFrom: (.*)\nTo: (.*)\nSubject: (.*)\n\nText: (\S+)/g;
 

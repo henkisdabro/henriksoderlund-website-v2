@@ -4,7 +4,6 @@ import { test, expect } from './fixtures';
 // JetBrains Mono is the dark theme's font only (#36). Light mode must fetch no
 // font file at all, so an unconditional preload cannot creep back in, and dark
 // mode must still get the head preload rather than discovering the font late.
-// Runs against the local build before deploy and against production after it.
 const fontRequests = (page: Page) => {
   const fonts: string[] = [];
   page.on('request', (req) => {

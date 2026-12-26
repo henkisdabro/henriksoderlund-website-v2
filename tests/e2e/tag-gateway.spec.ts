@@ -3,7 +3,6 @@ import type { APIResponse } from '@playwright/test';
 
 // The Google tag gateway measurement path, proxied to fps.goog by the Worker.
 // Only the health check and the container are fetched: neither is a hit.
-// Runs against the local build before deploy and against production after it.
 // Redirects are followed: Google sometimes answers with a 302 back to the same
 // /wro1/ URL plus an fps= parameter, which a browser simply follows.
 

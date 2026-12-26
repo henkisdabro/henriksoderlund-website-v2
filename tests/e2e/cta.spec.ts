@@ -2,7 +2,6 @@ import { test, expect, dataLayerEvents, cspViolations } from './fixtures';
 import { loadContainer, unforwardedKeys, type Container } from './gtm';
 import { CALENDLY_URL } from '../../src/data/links';
 
-// Runs against the local build before deploy and against production after it.
 
 let container: Container;
 test.beforeAll(async () => {

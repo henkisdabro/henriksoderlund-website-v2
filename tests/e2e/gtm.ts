@@ -77,7 +77,7 @@ export function ga4TagsFor(c: Container, event: string): Tag[] {
 }
 
 /** dataLayer keys a GA4 tag reads into its event parameters. */
-export function forwardedKeys(c: Container, tag: Tag): Set<string> {
+function forwardedKeys(c: Container, tag: Tag): Set<string> {
   const rows = (tag.vtp_eventSettingsTable ?? []).slice(1) as unknown[][];
   return new Set(
     rows.flatMap((row) => {
@@ -103,7 +103,7 @@ export function unforwardedKeys(c: Container, pushed: Record<string, unknown>): 
 }
 
 /** Every `event: '<name>'` pushed from site source, with the file it comes from. */
-export function sourceEvents(root = 'src'): Map<string, string> {
+export function sourceEvents(): Map<string, string> {
   const found = new Map<string, string>();
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -116,6 +116,6 @@ export function sourceEvents(root = 'src'): Map<string, string> {
       }
     }
   };
-  walk(root);
+  walk('src');
   return found;
 }

@@ -44,6 +44,17 @@ test('/perth-analytics-consultant.md links each thing it invites the reader to c
   expect(text).toContain('[Agency automation build](https://www.henriksoderlund.com/consultancy#case-study)');
 });
 
+test('/index.html.md carries every homepage paragraph', async ({ page, request }) => {
+  // The page and its twin are typed separately. The twin is ASCII with
+  // markdown links; the page has typographic characters and plain link text.
+  const plain = (s: string) => s.replace(/\s+/g, ' ').trim();
+  const twin = plain((await (await request.get('/index.html.md')).text()).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
+  await page.goto('/');
+  const paragraphs = (await page.locator('.home-page p').allTextContents()).map(plain);
+  expect(paragraphs.length).toBeGreaterThan(4);
+  for (const paragraph of paragraphs) expect(twin).toContain(paragraph);
+});
+
 for (const path of ['/index.html.md', '/consultancy.md', '/perth-analytics-consultant.md', '/contact.md']) {
   test(`${path} links the booking page and the contact form`, async ({ request }) => {
     const text = await (await request.get(path)).text();

@@ -3,7 +3,6 @@ import { test, expect } from './fixtures';
 // Contextual body links into the pages we want to rank, with the anchor text
 // each one carries. Nav and footer links are excluded on purpose: they appear
 // on every page and say nothing about the target.
-// Runs against the local build before deploy and against production after it.
 const LINKS = [
   { from: '/', href: '/perth-analytics-consultant', text: 'GA4 & analytics in Perth' },
   { from: '/expertise', href: '/perth-analytics-consultant', text: 'GA4 and server-side tagging in Perth' },

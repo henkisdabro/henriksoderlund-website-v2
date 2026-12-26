@@ -2,7 +2,6 @@ import { test, expect } from './fixtures';
 
 // Headers src/worker.ts adds on top of what the asset binding serves, which
 // is a bare media type for prerendered pages and text endpoints.
-// Runs against the local build before deploy and against production after it.
 const HTML = ['/', '/contact', '/does-not-exist'];
 const TEXT = ['/index.html.md', '/llms.txt'];
 

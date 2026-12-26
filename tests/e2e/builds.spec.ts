@@ -1,7 +1,6 @@
 import { test, expect } from './fixtures';
 
 // Layout, print and overlay behaviour of /builds.
-// Runs against the local build before deploy and against production after it.
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   test(`a link to a build lands on the top of its card at ${viewport.width}px`, async ({ page }) => {
@@ -21,12 +20,12 @@ test('the overlay never shows the previous build while the next one loads', asyn
   const picture = overlay.locator('.build-dialog-scroll > img');
   const height = () => picture.evaluate((el) => el.getBoundingClientRect().height);
 
-  await page.getByRole('button', { name: 'View ascribe fullscreen' }).click();
+  await page.getByRole('button', { name: 'View ascribe' }).click();
   await expect.poll(height).toBeGreaterThan(0);
   await page.keyboard.press('Escape');
   await expect(overlay).toBeHidden();
 
-  const dashboards = page.getByRole('button', { name: 'Performance Dashboards fullscreen' });
+  const dashboards = page.getByRole('button', { name: 'Performance Dashboards' });
   const held = await dashboards.getAttribute('data-full');
   await page.route(`**${held}`, () => {});
   await dashboards.click();
@@ -34,7 +33,7 @@ test('the overlay never shows the previous build while the next one loads', asyn
   expect(await height()).toBe(0);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'View Bills Automation fullscreen' }).click();
+  await page.getByRole('button', { name: 'View Bills Automation' }).click();
   await expect(overlay.locator('.build-dialog-art svg')).toBeVisible();
   await expect(picture).toBeHidden();
 });
@@ -55,7 +54,7 @@ test('the menu is not drawn above the overlay as it opens', async ({ page }) => 
     };
   });
   await page.goto('/builds');
-  await page.getByRole('button', { name: 'View ascribe fullscreen' }).click();
+  await page.getByRole('button', { name: 'View ascribe' }).click();
   const layers = () => page.evaluate(() => (window as unknown as { e2eLayers?: string }).e2eLayers);
   await expect.poll(layers).toContain('(build-shot)');
   expect(await layers()).not.toContain('(navigation)');
@@ -71,7 +70,7 @@ for (const viewport of [{ width: 667, height: 375 }, { width: 844, height: 390 }
     await page.goto('/builds');
     // The scale the drawing is painted at: its box may be wider than the drawing.
     const scale = (svg: SVGSVGElement) => svg.getScreenCTM()!.a;
-    const shot = page.getByRole('button', { name: 'View Bills Automation fullscreen' });
+    const shot = page.getByRole('button', { name: 'View Bills Automation' });
     const onCard = await shot.locator('.build-shot-frame svg').evaluate(scale);
     await shot.click();
     const inOverlay = await page.locator('.build-dialog-art svg').evaluate(scale);
@@ -125,12 +124,12 @@ test('the overlay picture can be reached by keyboard, after the visit link or cl
   // Safari does not make a scrolling area focusable by itself.
   await expect(overlay.locator('.build-dialog-scroll')).toHaveAttribute('tabindex', '0');
 
-  await page.getByRole('button', { name: 'View ascribe fullscreen' }).click();
+  await page.getByRole('button', { name: 'View ascribe' }).click();
   await expect(overlay.getByRole('region', { name: 'Build preview' })).toBeVisible();
   await expect(overlay.getByRole('link', { name: 'Visit ascribe' })).toBeFocused();
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'View Bills Automation fullscreen' }).click();
+  await page.getByRole('button', { name: 'View Bills Automation' }).click();
   await expect(overlay.getByRole('button', { name: 'Close fullscreen view' })).toBeFocused();
 });
 

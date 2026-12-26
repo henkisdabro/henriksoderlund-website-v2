@@ -4,7 +4,6 @@ import { test, expect, dataLayerEvents } from './fixtures';
 // Forward restore pages from the back/forward cache (#37). A restore runs no
 // script again, so the page has to catch up on what changed while it was
 // away: the theme, and a GA4 page view through `page_restore`.
-// Runs against the local build before deploy and against production after it.
 
 // The headless shell the rest of the suite runs on has no bfcache at all
 // (BackForwardCacheDisabledForDelegate), so this spec takes full Chrome,

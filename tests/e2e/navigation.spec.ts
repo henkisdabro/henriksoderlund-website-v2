@@ -4,7 +4,6 @@ import { test, expect } from './fixtures';
 // Up to 1024px wide the menu is an overlay on top of the page; above that it is
 // a sidebar whose state is kept for the session. Up to 1335px the open sidebar
 // covers the start of the text, so there it starts closed.
-// Runs against the local build before deploy and against production after it.
 
 // Full Chrome with the bfcache on, for the reason given in bfcache.spec.ts.
 test.use({ channel: 'chrome', launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] } });

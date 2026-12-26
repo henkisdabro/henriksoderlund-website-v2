@@ -2,8 +2,7 @@ import { test, expect } from './fixtures';
 
 // What keeps the site in search results: every sitemap page can be indexed
 // under its own URL, an unknown URL is a real 404, and the bare domain leads
-// to www. Runs against the local build before deploy and against production
-// after it.
+// to www.
 const production = process.env.E2E_TARGET === 'production';
 
 test('every sitemap page can be indexed under its own URL', async ({ request }) => {
