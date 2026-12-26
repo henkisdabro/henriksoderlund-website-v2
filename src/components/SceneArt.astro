@@ -59,7 +59,8 @@ const stopX = (i: number) => 58 + i * 64.8;
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--color-bg-code);
+  /* Opaque, and no greyer than this: the small labels need the contrast. */
+  background: var(--color-bg-tertiary);
   font-family: inherit;
 }
 
@@ -204,7 +205,7 @@ const stopX = (i: number) => 58 + i * 64.8;
 }
 
 .ba-step {
-  fill: var(--color-text-muted);
+  fill: var(--color-text-secondary);
   font-size: 11px;
   font-weight: 600;
 }
