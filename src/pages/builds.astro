@@ -1009,5 +1009,29 @@ const itemListSchema = {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+
+  /* Special handling for GitHub contribution links - show full URL clearly */
+  .github-contributions .opensource-tile[href]:after {
+    content: " → " attr(href);
+    font-size: 8pt !important;
+    color: #333 !important;
+    font-weight: normal !important;
+  }
+
+  .opensource-grid {
+    display: block !important;
+  }
+
+  .opensource-tile {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4pt 0 !important;
+    border-bottom: 0.5pt solid #ccc !important;
+  }
+
+  .opensource-tile-link {
+    display: none !important;
+  }
 }
 </style>
