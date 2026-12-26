@@ -6,9 +6,7 @@ This document outlines the automated deployment process for the website using Gi
 
 ### Overview
 
-The website uses GitHub Actions for automated building and deployment to Cloudflare Workers. The workflow includes:
-
-One job, `build-test-deploy`, runs these in order, so a failure at any step stops the deploy:
+The website uses GitHub Actions for automated building and deployment to Cloudflare Workers. One job, `build-test-deploy`, runs these in order, so a failure at any step stops the deploy:
 
 1. **Build Process**: Dependencies, linting, Astro check, and Astro build
 2. **Verification**: Ensures all required files are generated
@@ -18,7 +16,7 @@ One job, `build-test-deploy`, runs these in order, so a failure at any step stop
 ### Workflow Triggers
 
 - **Push to `main`**: Full build, verification, and deployment
-- **Pull Requests**: Build and verification only (no deployment)
+- **Pull Requests**: the same job, without the deploy steps
 
 Runs share a concurrency group per ref: pushes to `main` queue behind the running deploy (GitHub keeps only the newest pending run) and are never cancelled mid-deploy, while a new push to a pull request cancels that PR's superseded run.
 
@@ -30,21 +28,14 @@ Runs share a concurrency group per ref: pushes to `main` queue behind the runnin
 
 1. Go to your Cloudflare Workers dashboard
 2. Select your worker (`henriksoderlund-website-v2`)
-3. Go to **Settings** > **Triggers**
-4. Under **Deploy Hooks**, disable "Automatic deployments"
-5. Or disconnect the GitHub integration if present
+3. **Settings** > **Builds** > **Disconnect**, if a repository is connected
 
 #### 2. GitHub Repository Secrets
 
 Add these secrets to your GitHub repository settings (`Settings` > `Secrets and variables` > `Actions`):
 
 1. **`CLOUDFLARE_API_TOKEN`**
-   - Go to [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens)
-   - Create token with "Custom token" template
-   - Permissions needed:
-     - `Account:Cloudflare Workers:Edit`
-     - `Zone:Zone Settings:Read`
-     - `Zone:Zone:Read`
+   - Use the **Edit Cloudflare Workers** template, limited to this account and the `henriksoderlund.com` zone
 
 2. **`CONTACT_SYNTHETIC_TOKEN`** - must equal the Worker secret of the same name; used by the production synthetic contact-form check
 
@@ -52,26 +43,9 @@ Add these secrets to your GitHub repository settings (`Settings` > `Secrets and 
    - Found in Cloudflare dashboard sidebar
    - Or run: `wrangler whoami`
 
-### Workflow Features
+The Worker needs its own secrets as well: see "Secrets" in `docs/LEAD-CAPTURE-TESTS.md`.
 
-#### Build Verification
-
-- Dependency installation with pnpm, frozen lockfile
-- Oxlint code quality checks
-- Astro check (type checking)
-- Astro build process
-- Markdown endpoint generation
-- File existence verification
-- Build artifact inspection
-
-#### Deployment Safety
-
-- Only deploys on successful builds
-- Main branch protection
-- Separate PR workflow (build-only)
-- Detailed deployment summaries
-
-#### IndexNow Submission
+### IndexNow Submission
 
 After the smoke test, the workflow submits pages whose content changed in the deploy to IndexNow, which passes them to Bing, Yandex and the other participating engines (Google does not take part). It hashes each sitemap page before and after deploying, with the Worker's per-request `nonce` stripped, so an unchanged page is never resubmitted.
 
@@ -96,14 +70,14 @@ Generated automatically by the `@astrojs/sitemap` integration.
 
 ## No Manual Deployment
 
-Production deploys only from CI, on push to `main`. Do not deploy by hand: the `deploy` script in `package.json` skips `astro check` and the Playwright gate, and a hand deploy can race CI.
+Production deploys only from CI, on push to `main`. Do not deploy by hand: that skips the tests and can race CI.
 
 ## Troubleshooting
 
 ### Build Failures
 
 1. **Astro check fails**
-   - Run `pnpm run check` locally
+   - Run `pnpm run build` locally
    - Fix type errors before pushing
 
 2. **Markdown endpoint generation fails**
@@ -142,39 +116,3 @@ endpoints, the sitemaps and the server files exist under `dist/` and are not emp
 the top of that script.
 
 If a `.md` endpoint fails, check the `.md.ts` endpoint files in `src/pages/`.
-
-## Monitoring
-
-### GitHub Actions Dashboard
-
-- View workflow runs in the "Actions" tab
-- Each run shows detailed build logs
-- The deployment summary lists the live page URLs
-
-### Cloudflare Dashboard
-
-- Monitor deployment status
-- View worker analytics
-- Check for runtime errors
-
-## Development Workflow
-
-1. **Feature Development**
-
-   ```bash
-   git checkout -b feature/new-feature
-   # Make changes
-   git push origin feature/new-feature
-   ```
-
-2. **Pull Request**
-   - GitHub Actions runs build verification
-   - Review build summary in PR checks
-   - No deployment occurs
-
-3. **Merge to Main**
-   - Automatic deployment triggered
-   - Files generated and deployed
-   - Available at production URLs
-
-This ensures a safe, automated deployment process with proper verification at every step.

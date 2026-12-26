@@ -1,36 +1,37 @@
 # Local Worker testing
 
-`astro dev` never runs `src/worker.ts`, so redirects, security headers, and the CSP cannot be checked there. Testing them locally means running the built bundle under Wrangler, and three separate traps (sections 1 to 3) make the obvious approaches fail. Sections 0 and 4 cover `astro dev` itself; the fault in section 4 is fixed upstream. Follow this rather than improvising.
+Three ways to run `src/worker.ts` locally, for checking redirects, security headers and the CSP:
 
-## 0. `astro dev` is a background daemon since Astro 7
-
-It detaches immediately and prints only its pid, so a script that starts it and then curls straight away will hit a closed port. It also binds `localhost`, **not** `127.0.0.1` - requests to the IP address get connection-refused even while the server is up.
-
-```bash
-astro dev              # starts detached, returns at once
-astro dev status       # is it running, on which port
-astro dev logs         # the output that used to go to the terminal
-astro dev stop         # `pkill -f "astro dev"` does not reliably stop it
-```
-
-Wait for readiness before probing, and use the hostname:
-
-```bash
-until curl -sf -o /dev/null http://localhost:4321/; do sleep 1; done
-```
-
-## 1. `pnpm run preview` does not work
-
-The script is plain `astro preview`, which `@astrojs/cloudflare` does not support with `output: 'server'`. It exits without binding a port, in some shells without printing an error. Build and run the bundle instead:
+| Command | What it runs | Use it for |
+|---|---|---|
+| `pnpm run dev` | the Worker on Vite's dev server | everyday work |
+| `pnpm run preview` | the built Worker, after `pnpm run build` | a look at the build |
+| `node tests/e2e/serve-worker.mjs` | the built Worker under Wrangler, with test secrets and simulated email | anything the contact form or a test touches |
 
 ```bash
 pnpm run build
-npx wrangler dev -c dist/server/wrangler.json --port 8801 --local --ip 127.0.0.1
+node tests/e2e/serve-worker.mjs 8810 1x0000000000000000000000000000000AA   # http://127.0.0.1:8810
 ```
+
+The second argument is Turnstile's always-pass test secret. To submit the form, also swap the page's site key for the test key, as `tests/e2e/contact-form.spec.ts` does.
+
+## 1. `astro dev` and `astro preview`
+
+- Both listen on `localhost`, **not** `127.0.0.1`: requests to the IP address are refused while the server is up.
+- Both go to the background when Astro detects an AI agent, and stay in the foreground in a person's terminal. In the background they return before the port answers, so wait for it. Stop dev with `astro dev stop`; `pkill -f "astro dev"` does not reliably work.
+
+  ```bash
+  until curl -sf -o /dev/null http://localhost:4321/; do sleep 1; done
+  ```
+
+- Dev answers a trailing slash itself: `/expertise/` is a 404 there, and the Worker's 301 in preview and production.
+- Preview reads `.wrangler/deploy/config.json`, which the build writes. Without it, preview stops with "No build output found".
 
 ## 2. A stale `.wrangler/deploy/config.json` blocks `wrangler dev`
 
-If a previous deploy left this cache behind, Wrangler refuses to start with "Found both a user configuration file ... and a deploy configuration file ... do not share the same base path". The file is gitignored and regenerated on the next deploy, so deleting it is safe:
+Sections 2 and 3 apply only when you run `wrangler dev` yourself; `serve-worker.mjs` handles both.
+
+Every build writes this file, and with it present Wrangler can refuse to start with "Found both a user configuration file ... and a deploy configuration file ... do not share the same base path". The file is gitignored. Delete it, and rebuild before the next `pnpm run preview`, which needs it:
 
 ```bash
 rm -f .wrangler/deploy/config.json
@@ -47,23 +48,6 @@ node -e "const f='dist/server/wrangler.json',w=require('./'+f);delete w.routes;r
 ```
 
 Restart `wrangler dev` afterwards, and rebuild (or restore the config) when finished.
-
-## 4. A stale SSR dep hash makes `astro dev` 500 every route
-
-Symptom: every route on `astro dev` returns 500 with
-
-```
-The file does not exist at ".../node_modules/.vite/deps_ssr/astro_actions_runtime_entrypoints_server__js.js?v=<hash>"
-which is in the optimize deps directory.
-```
-
-It reads like a broken contact form, because Astro Actions are what pull that entrypoint in. It is not: the stack trace is in `matchRoute`, so **routing** is what fails and every page goes down with it.
-
-Vite's SSR dependency optimizer re-bundles `astro/actions/runtime/entrypoints/server.js` under a hashed filename and bumps that hash whenever it rediscovers dependencies. The Cloudflare plugin's `workerd` runner keeps the module graph from before the re-run, so the next request resolves a `?v=<old hash>` file that no longer exists. Adding routes or a new shared import (anything that gives the optimizer more to find) makes it fire.
-
-`rm -rf node_modules/.vite` clears it for one run and it comes back with a different hash. This is now fixed upstream and needs nothing in this repo: `@astrojs/cloudflare` >= 14.2.x pre-includes `astro/actions/runtime/entrypoints/server.js` in `optimizeDeps.include` for the `astro`, `ssr` and `prerender` environments, so the entrypoint is bundled once at server start under a stable hash rather than discovered mid-run.
-
-An older workaround here set `vite.ssr.optimizeDeps.exclude` in `astro.config.mjs`. It has been removed, and it had in any case stopped being read: the adapter merges only top-level `config.vite.optimizeDeps`, never `config.vite.ssr.optimizeDeps`. Verified with a cold `node_modules/.vite` and two full passes over every route. Dev-only - the optimizer does not run during `astro build`, so production was never affected.
 
 ## Expected results
 

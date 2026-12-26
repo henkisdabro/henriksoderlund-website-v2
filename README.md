@@ -97,7 +97,7 @@ pnpm run build        # depth-grain bundle, astro check, build, wrangler patch, 
 pnpm run test:e2e     # build, then Playwright against the built Worker
 ```
 
-`pnpm run check` is the same script as `pnpm run build`; run one, not both. `pnpm run preview` does not work: the Cloudflare adapter does not support `astro preview` under `output: 'server'`. To test redirects, headers or CSP locally, read [docs/LOCAL-WORKER-TESTING.md](docs/LOCAL-WORKER-TESTING.md) first.
+`pnpm run preview` serves the last build. To test redirects, headers or CSP locally, read [docs/LOCAL-WORKER-TESTING.md](docs/LOCAL-WORKER-TESTING.md) first.
 
 Server secrets (`TURNSTILE_SECRET_KEY`, `CONTACT_SYNTHETIC_TOKEN`) go in a local `.dev.vars`. Both must stay `optional: true` in `astro.config.mjs`; see [AGENTS.md](AGENTS.md).
 

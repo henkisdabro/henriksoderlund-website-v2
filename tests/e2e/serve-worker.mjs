@@ -1,7 +1,8 @@
 // Serves the *built* Worker (dist/server) under `wrangler dev` for the local
 // E2E suite: the same bundle CI deploys, including src/worker.ts and its CSP,
-// which `astro dev` never runs. See docs/LOCAL-WORKER-TESTING.md for why the
-// routes are stripped.
+// with test secrets, simulated email and its own state, which `astro preview`
+// does not offer. See docs/LOCAL-WORKER-TESTING.md for why the routes are
+// stripped.
 //
 //   node tests/e2e/serve-worker.mjs <port> <turnstile-secret> [--send-fails]
 //

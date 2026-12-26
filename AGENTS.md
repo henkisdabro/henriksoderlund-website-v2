@@ -6,7 +6,7 @@ Copy on this site is Henrik's own and is not yours to improve. SEO, structure an
 
 ## Build and deploy
 
-`pnpm run build` and `pnpm run check` are the same script - run either, not both. `pnpm run preview` is a dead end: it is plain `astro preview`, which the Cloudflare adapter does not support under `output: 'server'`, and it exits without binding a port.
+`pnpm run dev` and `pnpm run preview` both run `src/worker.ts`; preview serves the last build. Trailing slashes behave differently in dev.
 
 Production deploys from GitHub Actions on push to `main`. Do not deploy by hand: CI's artifact verification is the guard against the 0-byte-HTML failure below, and Cloudflare's own auto-build must stay disabled to avoid racing it.
 
@@ -20,7 +20,7 @@ Astro middleware does not run for prerendered pages on Cloudflare: the asset bin
 
 - **Redirects** go in the `REDIRECTS` map in `src/worker.ts`. Astro's `redirects` config and `public/_redirects` both produce a 200 rewrite here, not a 301, because the asset binding intercepts first.
 - **`'unsafe-eval'` in the CSP is deliberate.** The GTM container has a Custom JavaScript variable (`cjs - hit timestamp`), and GTM runs those through eval: without `'unsafe-eval'` they silently resolve to `undefined`. Removing it is the obvious hardening move and the wrong one, unless that variable is first rebuilt as a custom template.
-- **`/wro1/*` is the Google tag gateway measurement path**, self-served: `tagGateway()` in `src/worker.ts` proxies it to Google's origin `fps.goog` (Google's manual setup), after the apex-to-www redirect and ahead of everything else, including the trailing-slash redirect and the HTML/CSP handling. Nothing else may run before it, and its responses pass through untouched and uncached. Cloudflare's dashboard integration for the gateway is off and must stay off: while on, its edge answers `/wro1/*` ahead of the Worker and injects two unnonced loader scripts into every page, even with "Set up tag" off. The CSP blocks those, and the E2E CSP checks then fail on them; do not allowlist them. Turning it back on is the emergency rollback if the proxy breaks. Field `"60"` in `/wro1/gtm.js?id=GTM-KM56HHS2` tells which side served the path: `dY2FjZD` is this Worker, `dNzQzZD` is Cloudflare's integration, and the E2E spec asserts the former in production. The page snippet lives in `src/layouts/BaseLayout.astro` and picks its source by hostname: the production zone loads `/wro1/gtm.js`, and every other host - localhost, `*.workers.dev`, any PR preview - loads the GTM Staging environment (`env-34`) from `www.googletagmanager.com`, so that no preview loads the Live container. That check is an allowlist (`hostname === 'www.henriksoderlund.com'`) on purpose: a new preview hostname must not inherit the live container by default.
+- **`/wro1/*` is the Google tag gateway path**, proxied to Google by `tagGateway()` in `src/worker.ts`; only the apex redirect may run before it. Cloudflare's dashboard integration must stay off: it answers the path first and injects unnonced scripts into every page, even with "Set up tag" off. Do not allowlist those scripts. Switching it on is the emergency rollback if the proxy breaks. Only `www.henriksoderlund.com` loads the Live container; every other host loads Staging, by allowlist in `BaseLayout.astro`.
 - **`run_worker_first` must not appear in the source `wrangler.json`.** The Cloudflare Vite plugin picks it up in dev and routes Vite's own assets through the Worker, 404ing everything. `scripts/patch-wrangler.mjs` adds it to the built config only.
 
 Rate limiting is Cloudflare WAF dashboard configuration, not code - do not look for it in the repo.
@@ -31,7 +31,7 @@ Rate limiting is Cloudflare WAF dashboard configuration, not code - do not look 
 
 ## Deeper docs
 
-- `docs/LOCAL-WORKER-TESTING.md` - running the Worker locally to check redirects, headers or CSP. Several traps make the obvious approaches fail; read it before improvising.
+- `docs/LOCAL-WORKER-TESTING.md` - running the Worker locally to check redirects, headers, CSP or the contact form. Read it before running Wrangler by hand.
 - `docs/CONTENT-AND-SEO.md` - editing structured data, Open Graph, sitemap priorities, the llms.txt endpoints, or writing site copy.
 - `docs/DEPLOYMENT.md` - changing the CI workflow or the Cloudflare-side deployment setup.
 - `docs/LEAD-CAPTURE-TESTS.md` - touching the contact form, its email sending, a CTA or any dataLayer event. The suite gates deploys and fails on GTM drift by design.

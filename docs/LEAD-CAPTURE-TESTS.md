@@ -14,7 +14,7 @@ This suite checks the outcome instead. It is Playwright, in `tests/e2e/`, with o
 
 `testIgnore` in `playwright.config.ts` is the source of truth: each target skips what is named there and runs everything else, so a new spec gates both unless it is added there.
 
-The daily run exists because neither of those failures came from a deploy.
+The daily run exists because neither of those failures came from a deploy. GitHub switches it off after 60 days without repository activity, and it then has to be enabled again under Actions.
 
 ## Local target: the real form, three ways
 
@@ -30,7 +30,7 @@ A real browser fills the real form. The stand-ins are Turnstile's official test 
 
 Reply-To is the one field the simulator does not record, so no local test covers it.
 
-The three ports are fixed, and a run stops with an "already used" error if one of them is busy: stop the server left there first. Run one suite at a time: a second run in the same worktree still clears the first one's logs. A fresh worktree also needs `.dev.vars` copied in and `pnpm install` before it can build.
+The three ports are fixed, and a run stops with an "already used" error if one of them is busy: stop the server left there first. Run one suite at a time: a second run in the same worktree still clears the first one's logs. A fresh worktree needs only `pnpm install`; `.dev.vars` is for submitting the form under `astro dev`.
 
 ## Production target
 
@@ -48,12 +48,19 @@ Analytics requests are blocked in every test (`fixtures.ts`; `contact-form-back.
 - no trigger waits for an event nothing in `src/` pushes, which is how a rename shows up
 - every key the lead flows actually push at runtime (`generate_lead`, `form_error`, `booking_start`, `booking_complete`) is forwarded by the tag
 
+So the site and the container have to change together, and the order depends on the change:
+
+| Change | Order |
+|---|---|
+| Rename an event | Give the trigger one regex that matches both names and publish it. Merge the site change. Then set the trigger back to "equals" the new name: the checks skip regex triggers. Two "equals" triggers fail, because one is always left waiting. |
+| Add an event | Publish the tag, re-run the pull request's checks, and merge straight after. Until the merge, the daily monitor and any other deploy fail on the waiting trigger. |
+
 ## Booking popup
 
 A plain click on any Calendly link opens the booking page in an on-site `<dialog>` (`src/layouts/BaseLayout.astro`) instead of a new tab, because only an embedded booking page can report back. It posts `calendly.event_scheduled` from the `https://calendly.com` origin, which pushes `booking_complete` with the opening CTA's `cta_location` and `link_url` plus `time_to_book_sec`. A modified click (cmd/ctrl/shift) still opens Calendly in a new tab, and that booking goes unmeasured. `cta.spec` stands in for Calendly with a stub that sends the same message from the same origin, and checks the frame passes the CSP (`frame-src https://calendly.com`).
 
-So a new or renamed event fails CI until GTM is published to match. Publish GTM first; a trigger can match both names during the switch.
-
 ## Secrets
+
+`TURNSTILE_SECRET_KEY` must be set on the Worker (`wrangler secret put TURNSTILE_SECRET_KEY`); without it the form refuses every message.
 
 `CONTACT_SYNTHETIC_TOKEN` must hold the same value in two places: as a Worker secret (`wrangler secret put CONTACT_SYNTHETIC_TOKEN`) and as a GitHub Actions secret. The production synthetic test fails in CI if the GitHub one is missing. It skips locally unless you export it.
