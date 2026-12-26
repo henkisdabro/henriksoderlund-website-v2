@@ -13,7 +13,7 @@ An event reaches GA4 only when three layers agree: the site pushes it to the dat
 |---|---|
 | GTM account "Personal Sites" | `44467` |
 | GTM container `GTM-KM56HHS2` (www.henriksoderlund.com) | `263990022` |
-| GTM environments | Live `1`, Latest `2`, Staging `34` (env-34: what localhost and previews load), Default Workspace preview `35` (env-35, auth `S9fntbamgO9rabwujCue9w`) |
+| GTM environments | Live `1`, Latest `2`, Staging `34` (env-34: what localhost and previews load), Default Workspace preview `35` (env-35) |
 | GA4 property | `344403648` |
 | GA4 web stream | `4323279609`, measurement ID `G-DCPX22GDT5` |
 | Google tag | `GT-W6KD7RS` |
@@ -30,7 +30,7 @@ Henrik's `gtm` and `ga` logins reach many client accounts. Pass `--account-id 44
    - a `GA4 <Title Case Name>` tag (type `gaawe`) with `eventName`, an `eventSettingsTable` row per parameter, `measurementIdOverride` `G-DCPX22GDT5`, `eventSettingsVariable` `{{google tag - event settings}}`, firing `oncePerEvent`.
 
    Copy the structure from a sibling: `gtm tags get --tag-id 55 -o json` (GA4 Booking Start).
-3. **Verify before publishing:** `gtm workspaces preview` compiles the workspace into env-35. Run a scratch Playwright script against the locally served Worker (`node tests/e2e/serve-worker.mjs 8801`, see `docs/LOCAL-WORKER-TESTING.md`) that rewrites the `gtm.js` request from env-34 to env-35, and routes `/g/collect` to a 204 so nothing reaches GA4. Each captured hit carries `en=` (event), `tid`, `cid` (client ID), `sid` (session ID) and `ep.`/`epn.` parameters; the event is right when its `cid` and `sid` match the page_view's and `ep.gtm_container_id_version` reads `QUICK_PREVIEW`. gtag batches hits, so allow ~10 s or close the page to flush.
+3. **Verify before publishing:** `gtm workspaces preview` compiles the workspace into env-35. Run a scratch Playwright script against the locally served Worker (`node tests/e2e/serve-worker.mjs 8801`, see `docs/LOCAL-WORKER-TESTING.md`) that rewrites the `gtm.js` request from env-34 to env-35 (`gtm_preview=env-35`, with `gtm_auth` read at run time: `gtm environments get --environment-id 35 --account-id 44467 --container-id 263990022 -o json 2>/dev/null | jq -r .authorizationCode`; the repo is public, so keep the value out of every file), and routes `/g/collect` to a 204 so nothing reaches GA4. Each captured hit carries `en=` (event), `tid`, `cid` (client ID), `sid` (session ID) and `ep.`/`epn.` parameters; the event is right when its `cid` and `sid` match the page_view's and `ep.gtm_container_id_version` reads `QUICK_PREVIEW`. gtag batches hits, so allow ~10 s or close the page to flush.
 4. **Publish:** `gtm versions create --workspace-id <id> --name ... --notes "... Rollback: publish version N"`, then `gtm versions publish --version-id <new>`. The contract test fails in both orders until both sides ship: a site PR fails CI until the tag is live, and the daily monitor on `main` fails while a live trigger waits for an unmerged event. So publish, re-run the PR's CI, and merge straight after.
 5. **GA4:** register each parameter worth reporting with `ga custom-dimensions create -p 344403648 --parameter-name <p> --display-name <name> --scope EVENT`, or `ga custom-metrics create ... --measurement-unit <UNIT>` for a number. A lead event becomes a key event with `ga key-events create -p 344403648 -e <event> --counting-method ONCE_PER_SESSION`.
 
