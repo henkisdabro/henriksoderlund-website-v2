@@ -3,6 +3,8 @@
   "extends": "astro/tsconfigs/strict",
   "include": [
     "src",
+    "tests",
+    "playwright.config.ts",
     "worker-configuration.d.ts"
   ],
   "exclude": ["dist", "src/generated"],
