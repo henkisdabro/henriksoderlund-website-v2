@@ -69,8 +69,6 @@ jobs:
       # no separate verification step.
       - name: Build and verify artifacts
         run: pnpm run build
-        env:
-          TURNSTILE_SITE_KEY: '0x4AAAAAACxasQskYMJsn7bk'
 
       # Only the headless shell (what Playwright runs headless) and no apt
       # deps: the runner image already has Chrome's system libraries.
@@ -304,6 +302,9 @@ jobs:
         env:
           INDEXNOW_KEY: a4f9cd398b26635a931d6bf9e38de485
         run: |
+          # The old version can still answer for a short while after a deploy, and
+          # a page served from it looks unchanged.
+          sleep 30
           changed=$(while read -r url; do
             after=$(curl -s --compressed --max-time 15 "$url" | sed -E 's/ nonce="[^"]*"//g' | sha256sum | cut -d' ' -f1)
             grep -qxF "$url $after" "$RUNNER_TEMP/indexnow-before.txt" || echo "$url"
