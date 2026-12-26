@@ -8,43 +8,15 @@ import WorkflowArt from '../components/WorkflowArt.astro';
 import { buildsData, FEATURED_COUNT, type Build } from '../data/builds';
 import { ENTITIES } from '../data/entities';
 import { GITHUB_URL, productLink } from '../data/links';
-import { pageUrl } from '../utils/pageUrl';
+import { pageUrl, PERSON_ID } from '../utils/pageUrl';
 import { sectionIcons } from '../utils/sectionIcons';
-import dashboardImage from '../assets/images/screenshots/dashboard.webp';
-import ascribeImage from '../assets/images/screenshots/ascribe.webp';
-import ascribeTallImage from '../assets/images/screenshots/ascribe-tall.webp';
-import rottoSnorkelImage from '../assets/images/screenshots/rotto-snorkel.webp';
-import sandcastleKitImage from '../assets/images/screenshots/sandcastle-kit.webp';
-import sandcastleKitTallImage from '../assets/images/screenshots/sandcastle-kit-tall.webp';
-import messageSkillImage from '../assets/images/screenshots/message-skill.webp';
-import automationDiagramImage from '../assets/images/screenshots/automation-diagram.webp';
-import billsAutomationImage from '../assets/images/screenshots/bills-automation.webp';
-import brainImage from '../assets/images/screenshots/brain.webp';
-import rottoSnorkelVideo from '../assets/videos/rotto-snorkel.mp4?url';
-import sandcastleKitStatusVideo from '../assets/videos/sandcastle-kit-status.mp4?url';
-import messageSkillVideo from '../assets/videos/message-skill-destinations.mp4?url';
-
-const videoMap: Record<string, string> = { rottoSnorkelVideo, sandcastleKitStatusVideo, messageSkillVideo };
-
-const imageMap: Record<string, ImageMetadata> = {
-  dashboardImage,
-  ascribeImage,
-  ascribeTallImage,
-  rottoSnorkelImage,
-  sandcastleKitImage,
-  sandcastleKitTallImage,
-  messageSkillImage,
-  automationDiagramImage,
-  billsAutomationImage,
-  brainImage,
-};
 
 // The overlay shows each capture at its full resolution; the card shows a
 // downsized copy of the same file.
 const projects = await Promise.all(
   buildsData.projects.map(async (project, i) => {
-    const source = imageMap[project.tallImage ?? project.image];
-    const full = await getImage({ src: source, width: source.width });
+    const source = project.tallImage ?? project.image;
+    const full = await getImage({ src: source, width: source.width, layout: 'none' });
     // A build left alone on the last row takes the full width as well.
     const total = buildsData.projects.length;
     const alone = i === total - 1 && (total - FEATURED_COUNT) % 2 === 1;
@@ -52,8 +24,6 @@ const projects = await Promise.all(
       ...project,
       source,
       fullSrc: full.src,
-      videoSrc: project.video && videoMap[project.video],
-      hoverVideoSrc: project.hoverVideo && videoMap[project.hoverVideo],
       featured: i < FEATURED_COUNT || alone,
     };
   })
@@ -71,7 +41,6 @@ const PAIRED_SIZES = '(min-width: 880px) 390px, (min-width: 628px) calc(50vw - 4
 // rest wait until they near the screen.
 const EAGER_CARDS = 2;
 
-const PERSON = { '@id': 'https://www.henriksoderlund.com/#person' };
 const listUrl = `${pageUrl('/builds')}#builds`;
 
 // ascribe and sandcastle-kit reuse their sitewide entity nodes; the rest are
@@ -84,7 +53,7 @@ function buildNode(project: Build) {
     name: project.title,
     description: project.description,
     ...(project.url && { url: project.url }),
-    creator: PERSON,
+    creator: { '@id': PERSON_ID },
   };
 }
 
@@ -133,7 +102,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
         {projects.map((project, i) => (
           <article
             id={project.id}
-            class={`build-card${project.featured ? ' build-card--featured' : ''}${project.tallImage ? ' build-card--tall' : ''}${project.hoverVideoSrc ? ' build-card--hover-video' : ''}${project.videoSrc ? ' build-card--video' : ''}${project.art ? ' build-card--art' : ''}`}
+            class={`build-card${project.featured ? ' build-card--featured' : ''}${project.tallImage ? ' build-card--tall' : ''}${project.hoverVideo ? ' build-card--hover-video' : ''}${project.video ? ' build-card--video' : ''}${project.art ? ' build-card--art' : ''}`}
             style={`--card-accent-light: ${project.accentColour}${project.accentColourDark ? `; --card-accent-dark: ${project.accentColourDark}` : ''}`}
           >
             <button
@@ -143,7 +112,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
               data-full={project.fullSrc}
               data-title={project.title}
               data-url={project.url && productLink(project.url, 'builds-overlay-link')}
-              data-video={project.videoSrc}
+              data-video={project.video}
             >
               <span class="build-shot-chrome" aria-hidden="true">
                 <i></i><i></i><i></i>
@@ -156,9 +125,9 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
                   <BillsArt />
                 ) : project.art === 'brain' ? (
                   <BrainArt />
-                ) : project.videoSrc ? (
+                ) : project.video ? (
                   <video
-                    src={project.videoSrc}
+                    src={project.video}
                     poster={project.fullSrc}
                     aria-label={`${project.title} screen recording`}
                     muted
@@ -176,8 +145,8 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
                     fetchpriority={i === 0 ? 'high' : undefined}
                   />
                 )}
-                {project.hoverVideoSrc && (
-                  <video class="build-shot-hover" src={project.hoverVideoSrc} muted loop playsinline preload="none" aria-hidden="true" />
+                {project.hoverVideo && (
+                  <video class="build-shot-hover" src={project.hoverVideo} muted loop playsinline preload="none" aria-hidden="true" />
                 )}
               </span>
               <span class="build-shot-hint" aria-hidden="true">
@@ -761,7 +730,6 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   }
 }
 
-/* Fullscreen overlay */
 .build-dialog {
   width: min(1280px, 94vw);
   max-width: none;
@@ -858,7 +826,6 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
   }
 }
 
-/* Open Source & Community Section */
 .opensource-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));

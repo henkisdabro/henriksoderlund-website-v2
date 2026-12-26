@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import { GITHUB_URL, LINKEDIN_URL, X_URL, CALENDLY_URL, CONTACT_EMAIL } from '../data/links';
 import { consultationData } from '../data/consultation';
 import { ENTITIES, PERTH_GEO } from '../data/entities';
-import { pageUrl } from '../utils/pageUrl';
+import { OG_IMAGE, pageUrl, PERSON_ID, PRACTICE_ID, SITE_ORIGIN } from '../utils/pageUrl';
 import '../styles/theme.css';
 import '../styles/index.css';
 import '../styles/App.css';
@@ -19,7 +19,7 @@ interface Props {
   /** Which sitewide entity this page is primarily about. */
   primaryEntity?: 'person' | 'practice';
   /** Keys from `ENTITIES` to emit as `mentions` on the page's WebPage node. */
-  mentions?: string[];
+  mentions?: (keyof typeof ENTITIES)[];
   /**
    * schema.org type for the per-page node. Defaults to `WebPage`, or
    * `ProfilePage` on the homepage, which is about the Person.
@@ -27,8 +27,6 @@ interface Props {
   pageSchemaType?: 'WebPage' | 'ProfilePage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
   /** The node this page is about, as a typed reference. Defaults to the Person on a ProfilePage. */
   mainEntity?: { '@type': string; '@id': string };
-  /** Analytics content dimension. Defaults to a slug derived from the pathname. */
-  pageType?: string;
   /** Passed straight to SEO.astro, which owns the default. */
   robots?: string;
 }
@@ -36,14 +34,23 @@ interface Props {
 const {
   title,
   description,
-  ogType = 'website',
+  ogType,
   primaryEntity = 'person',
   mentions = [],
   pageSchemaType,
   mainEntity,
-  pageType,
   robots,
 } = Astro.props;
+
+const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+
+const personRef = {
+  "@type": "Person",
+  "@id": PERSON_ID,
+  "name": "Henrik Söderlund",
+  "url": pageUrl('/'),
+  "image": OG_IMAGE,
+};
 
 const isHomepage = Astro.url.pathname === '/';
 
@@ -53,32 +60,20 @@ const resolvedPageSchemaType = pageSchemaType ?? (isHomepage ? 'ProfilePage' : '
 // always carried because validators check it without resolving the `@id`,
 // which points into a separate script block. For the same reason the
 // ProfilePage reference repeats the Person's `name` (required by Google),
-// `url` and `image`. Each value must match the Person node exactly, since
-// consumers that do resolve the `@id` merge the two.
-const resolvedMainEntity = mainEntity ?? (resolvedPageSchemaType === 'ProfilePage'
-  ? {
-      "@type": "Person",
-      "@id": "https://www.henriksoderlund.com/#person",
-      "name": "Henrik Söderlund",
-      "url": "https://www.henriksoderlund.com/",
-      "image": "https://www.henriksoderlund.com/og_image.png"
-    }
-  : undefined);
+// `url` and `image`, from the same object as the Person node, since consumers
+// that do resolve the `@id` merge the two.
+const resolvedMainEntity = mainEntity ?? (resolvedPageSchemaType === 'ProfilePage' ? personRef : undefined);
 
-// Derived so pages need not pass it: '/' is 'home', everything else is its
-// path slugified to snake_case ('/perth-analytics-consultant' -> 'perth_analytics_consultant').
-const resolvedPageType = pageType ?? (isHomepage
+// Analytics content dimension: '/' is 'home', everything else is its path
+// slugified to snake_case ('/perth-analytics-consultant' -> 'perth_analytics_consultant').
+const pageType = isHomepage
   ? 'home'
-  : Astro.url.pathname.replace(/^\/+|\/+$/g, '').replace(/[^A-Za-z0-9]+/g, '_').toLowerCase() || 'home');
+  : Astro.url.pathname.replace(/^\/+|\/+$/g, '').replace(/[^A-Za-z0-9]+/g, '_').toLowerCase() || 'home';
 const pageURL = pageUrl(Astro.url.pathname);
 
 const personSchemaJSON = JSON.stringify({
   "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": "https://www.henriksoderlund.com/#person",
-  "name": "Henrik Söderlund",
-  "url": "https://www.henriksoderlund.com/",
-  "image": "https://www.henriksoderlund.com/og_image.png",
+  ...personRef,
   "jobTitle": "Independent Technology Consultant",
   "description": "Independent technology consultant based in Perth, Australia. Works out what is slowing a business down, then builds the fix - usually some mix of automation, data and software.",
   "address": {
@@ -103,42 +98,42 @@ const personSchemaJSON = JSON.stringify({
     "Artificial Intelligence",
     "Workflow Automation",
     "AI Coding Assistants",
-    { ...ENTITIES.claudeCode },
-    { ...ENTITIES.claude },
-    { ...ENTITIES.openAiCodex },
+    ENTITIES.claudeCode,
+    ENTITIES.claude,
+    ENTITIES.openAiCodex,
     "Gemini CLI",
-    { ...ENTITIES.aiAssistedDevelopment },
-    { ...ENTITIES.modelContextProtocol },
-    { ...ENTITIES.largeLanguageModel },
+    ENTITIES.aiAssistedDevelopment,
+    ENTITIES.modelContextProtocol,
+    ENTITIES.largeLanguageModel,
     "Technology Leadership",
     "Analytics Infrastructure",
     "Measurement Frameworks",
-    { ...ENTITIES.googleAnalytics },
-    { ...ENTITIES.googleTagManager },
-    { ...ENTITIES.serverSideTagging },
-    { ...ENTITIES.metaConversionsApi },
+    ENTITIES.googleAnalytics,
+    ENTITIES.googleTagManager,
+    ENTITIES.serverSideTagging,
+    ENTITIES.metaConversionsApi,
     "Consent Mode v2",
     "Adobe Analytics",
     "Amplitude",
-    { ...ENTITIES.bigQuery },
-    { ...ENTITIES.lookerStudio },
-    { ...ENTITIES.powerBi },
-    { ...ENTITIES.powerQuery },
+    ENTITIES.bigQuery,
+    ENTITIES.lookerStudio,
+    ENTITIES.powerBi,
+    ENTITIES.powerQuery,
     "Data Pipeline Architecture",
-    { ...ENTITIES.python },
-    { ...ENTITIES.cloudflareWorkers },
+    ENTITIES.python,
+    ENTITIES.cloudflareWorkers,
     "React Development",
     "Vite",
     "Hono",
     "Digital Products",
     "Marketing Technology",
-    { ...ENTITIES.programmaticAdvertising },
-    { ...ENTITIES.realTimeBidding },
-    { ...ENTITIES.googleAds },
-    { ...ENTITIES.googleSearchConsole },
-    { ...ENTITIES.jsonLd },
+    ENTITIES.programmaticAdvertising,
+    ENTITIES.realTimeBidding,
+    ENTITIES.googleAds,
+    ENTITIES.googleSearchConsole,
+    ENTITIES.jsonLd,
     "Screaming Frog",
-    { ...ENTITIES.googleAppsScript },
+    ENTITIES.googleAppsScript,
     "Team Building & Mentoring",
     "Process Automation"
   ],
@@ -173,7 +168,7 @@ const personSchemaJSON = JSON.stringify({
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "professional enquiries",
-    "url": "https://www.henriksoderlund.com/contact"
+    "url": pageUrl('/contact')
   },
   "sameAs": [
     GITHUB_URL,
@@ -189,7 +184,7 @@ const personSchemaJSON = JSON.stringify({
 const practiceSchemaJSON = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  "@id": "https://www.henriksoderlund.com/#practice",
+  "@id": PRACTICE_ID,
   // Deliberately distinct from the `Service` node on /consultancy: that node is
   // the offering, this one is the registered practice that provides it.
   "name": "Henrik Söderlund - Strategic Technology Consultancy",
@@ -199,10 +194,10 @@ const practiceSchemaJSON = JSON.stringify({
     "propertyID": "ABN",
     "value": "96522684594"
   },
-  "url": "https://www.henriksoderlund.com/consultancy",
+  "url": pageUrl('/consultancy'),
   "description": consultationData.hero.subtitle,
   "founder": {
-    "@id": "https://www.henriksoderlund.com/#person"
+    "@id": PERSON_ID
   },
   "address": {
     "@type": "PostalAddress",
@@ -217,16 +212,16 @@ const practiceSchemaJSON = JSON.stringify({
     "latitude": PERTH_GEO.latitude,
     "longitude": PERTH_GEO.longitude
   },
-  "image": "https://www.henriksoderlund.com/og_image.png",
-  "logo": "https://www.henriksoderlund.com/og_image.png",
+  "image": OG_IMAGE,
+  "logo": OG_IMAGE,
   "email": CONTACT_EMAIL,
   "telephone": "+61490961257",
   // A solo practice with no shopfront: the service area is modelled as a
   // GeoCircle over the Perth metropolitan area rather than as a street address,
   // which is what schema.org expects of a service-area business.
   "areaServed": [
-    { ...ENTITIES.perth },
-    { ...ENTITIES.westernAustralia },
+    ENTITIES.perth,
+    ENTITIES.westernAustralia,
     { "@type": "Country", "name": "Australia", "sameAs": "https://www.wikidata.org/wiki/Q408" },
     {
       "@type": "GeoCircle",
@@ -252,17 +247,17 @@ const practiceSchemaJSON = JSON.stringify({
     { "@type": "Language", "name": "Swedish", "alternateName": "sv" }
   ],
   "knowsAbout": [
-    { ...ENTITIES.googleAnalytics },
-    { ...ENTITIES.googleTagManager },
-    { ...ENTITIES.serverSideTagging },
-    { ...ENTITIES.bigQuery },
-    { ...ENTITIES.lookerStudio },
-    { ...ENTITIES.powerBi },
-    { ...ENTITIES.metaConversionsApi },
-    { ...ENTITIES.cloudflareWorkers },
-    { ...ENTITIES.claudeCode },
-    { ...ENTITIES.aiAssistedDevelopment },
-    { ...ENTITIES.largeLanguageModel }
+    ENTITIES.googleAnalytics,
+    ENTITIES.googleTagManager,
+    ENTITIES.serverSideTagging,
+    ENTITIES.bigQuery,
+    ENTITIES.lookerStudio,
+    ENTITIES.powerBi,
+    ENTITIES.metaConversionsApi,
+    ENTITIES.cloudflareWorkers,
+    ENTITIES.claudeCode,
+    ENTITIES.aiAssistedDevelopment,
+    ENTITIES.largeLanguageModel
   ],
   // No `serviceType` or `availableChannel` here: schema.org defines both on
   // `Service` only, so they live on the Service nodes of /consultancy and
@@ -299,36 +294,36 @@ const webPageSchemaJSON = JSON.stringify({
   "name": title,
   "description": description,
   "inLanguage": "en-AU",
-  "isPartOf": { "@id": "https://www.henriksoderlund.com/#website" },
+  "isPartOf": { "@id": WEBSITE_ID },
   "about": {
     "@id": primaryEntity === 'practice'
-      ? "https://www.henriksoderlund.com/#practice"
-      : "https://www.henriksoderlund.com/#person"
+      ? PRACTICE_ID
+      : PERSON_ID
   },
   ...(resolvedMainEntity && { mainEntity: resolvedMainEntity }),
   "primaryImageOfPage": {
     "@type": "ImageObject",
-    "url": "https://www.henriksoderlund.com/og_image.png",
+    "url": OG_IMAGE,
     "width": 1200,
     "height": 630
   },
   ...(mentions.length > 0 && {
-    mentions: mentions.map(key => ENTITIES[key]).filter(Boolean),
+    mentions: mentions.map(key => ENTITIES[key]),
   }),
 });
 
 const websiteSchemaJSON = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": "https://www.henriksoderlund.com/#website",
+  "@id": WEBSITE_ID,
   "name": "Henrik Söderlund - Independent Technology Consultant",
-  "url": "https://www.henriksoderlund.com/",
+  "url": pageUrl('/'),
   "description": "The personal website of Henrik Söderlund, an independent technology consultant based in Perth, Australia.",
   "author": {
-    "@id": "https://www.henriksoderlund.com/#person"
+    "@id": PERSON_ID
   },
   "publisher": {
-    "@id": "https://www.henriksoderlund.com/#practice"
+    "@id": PRACTICE_ID
   }
 });
 
@@ -340,12 +335,12 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
   <head>
     <meta charset="UTF-8" />
 
-    <!-- Declares both schemes before any CSS arrives, so the first canvas is
+    {/* Declares both schemes before any CSS arrives, so the first canvas is
          already the right colour. The script below narrows it to one side
-         when a theme has been chosen. -->
+         when a theme has been chosen. */}
     <meta name="color-scheme" content="light dark" />
 
-    <!-- Theme detection - must run before any paint to prevent FOUC -->
+    {/* Theme detection - must run before any paint to prevent FOUC */}
     <script is:inline data-csp>
       (function() {
         // Every storage and matchMedia access is guarded: Safari's "Block All
@@ -413,7 +408,6 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
         // it costs the CSP nothing.
         function show(t) {
           if (t === document.documentElement.getAttribute('data-theme')) return;
-          // Enable transitions only during theme switch
           document.documentElement.classList.add('theme-transitioning');
           stamp(t);
           setTimeout(function() { document.documentElement.classList.remove('theme-transitioning'); }, 350);
@@ -459,25 +453,19 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- The dark-mode font preload is added by the theme script above, dark only -->
     <title>{title}</title>
     <meta name="description" content={description} />
 
     <SEO title={title} description={description} ogType={ogType} robots={robots} />
 
-    <!-- Structured Data - Person Schema -->
     <script type="application/ld+json" set:html={personSchemaJSON} is:inline></script>
 
-    <!-- Structured Data - ProfessionalService Schema -->
     <script type="application/ld+json" set:html={practiceSchemaJSON} is:inline></script>
 
-    <!-- Structured Data - Website Schema -->
     <script type="application/ld+json" set:html={websiteSchemaJSON} is:inline></script>
 
-    <!-- Structured Data - WebPage Schema (per page) -->
     <script type="application/ld+json" set:html={webPageSchemaJSON} is:inline></script>
 
-    <!-- Page-specific JSON-LD slot -->
     <slot name="head" />
 
     {/* The GTM container injects the web-vitals library from unpkg as a plain
@@ -503,8 +491,8 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
       }
     </script>
 
-    <!-- Initialize dataLayer before GTM -->
-    <script is:inline data-csp define:vars={{ pageType: resolvedPageType }}>
+    {/* Initialize dataLayer before GTM */}
+    <script is:inline data-csp define:vars={{ pageType }}>
       // Allowlist, not a denylist: anything that is not the production zone -
       // localhost, a *.workers.dev deploy, a future PR preview host - counts as
       // non-production. A new preview hostname therefore cannot silently inherit
@@ -523,7 +511,6 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
       });
     </script>
 
-    <!-- Google Tag Manager (async, loaded immediately) -->
     <script is:inline data-csp>
       // Google's current GTM snippet: a gtag('js') bootstrap in place of the
       // old `gtm.start` push. Its static async script tag becomes an injected
@@ -551,7 +538,6 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
       })(document, 'GTM-KM56HHS2');
     </script>
 
-    <!-- View Transitions -->
     <style is:global>
       @view-transition { navigation: auto; }
       ::view-transition-old(root) { animation: 160ms ease both vt-out; }
@@ -720,9 +706,9 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
 
     <div class="app">
       <NavigationBox />
-      <!-- Banner landmark. Keep it bare: locationOf() reads the id, aria-label
+      {/* Banner landmark. Keep it bare: locationOf() reads the id, aria-label
            or class of the nearest header, and positioning it would re-anchor
-           the absolutely positioned .social-links. -->
+           the absolutely positioned .social-links. */}
       <header>
         <ThemeToggle />
         <SocialLinks />
@@ -746,7 +732,7 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
       <iframe title="Book a discovery call on Calendly"></iframe>
     </dialog>
 
-    <!-- Spotlight on [data-glow]: one delegated listener, one rAF write per frame -->
+    {/* Spotlight on [data-glow]: one delegated listener, one rAF write per frame */}
     <script is:inline data-csp>
       (function () {
         let target = null, px = 0, py = 0, raf = 0;
@@ -781,7 +767,7 @@ const calendlyHost = new URL(CALENDLY_URL).hostname;
       })();
     </script>
 
-    <!-- Delegated interaction tracking -->
+    {/* Interaction tracking, the booking popup, and the closedby stand-in for every dialog */}
     <script is:inline data-csp define:vars={{ calendlyHost }}>
       (function () {
         const CALENDLY_HOST = calendlyHost;

@@ -162,7 +162,7 @@ const kept = (field: 'name' | 'email' | 'message') => {
       <textarea id="message" name="message" required minlength="10" maxlength="2000" rows="6" placeholder="Tell me about your project or question..." aria-invalid={invalidFlag('message')} aria-describedby={describedBy('message')}>{kept('message')}</textarea>
     </div>
     <div class="form-footer">
-      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} aria-describedby={describedBy('cf-turnstile-response')}></div>
+      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
       <button type="submit" class="submit-btn">Send Message</button>
     </div>
     <script is:inline data-csp>
@@ -205,10 +205,8 @@ const kept = (field: 'name' | 'email' | 'message') => {
         const form = document.currentScript && document.currentScript.closest('form');
         if (!form) return;
 
-        // The widget, its id and its outcome callbacks are all private to this
-        // component. BaseLayout announces a theme change and nothing more; the
-        // remove()/render() pair that a change implies belongs here, with the
-        // callbacks, so a re-render can never drop them.
+        // The remove()/render() pair for a theme change lives here, with the
+        // outcome callbacks, so a re-render can never drop them.
         let widgetId = null;
 
         // api.js and its challenge (~1 MB of iframe and XHR) load on the first

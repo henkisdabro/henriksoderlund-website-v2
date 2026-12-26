@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { consultationData } from '../data/consultation';
 import { CALENDLY_URL } from '../data/links';
 import { ENTITIES } from '../data/entities';
-import { nodeId, pageUrl } from '../utils/pageUrl';
+import { nodeId, pageUrl, PRACTICE_ID } from '../utils/pageUrl';
 
 const canonicalUrl = pageUrl(Astro.url.pathname);
 
@@ -33,11 +33,11 @@ const serviceSchema = {
   "description": "AI automation, analytics infrastructure, team upskilling, and digital product consulting. Working systems that deliver measurable outcomes for businesses seeking to leverage cutting-edge technology solutions.",
   "url": canonicalUrl,
   "provider": {
-    "@id": "https://www.henriksoderlund.com/#practice"
+    "@id": PRACTICE_ID
   },
   "serviceType": "AI automation, analytics infrastructure and digital product consulting",
   "areaServed": [
-    { ...ENTITIES.perth },
+    ENTITIES.perth,
     { "@type": "Country", "name": "Australia", "sameAs": "https://www.wikidata.org/wiki/Q408" }
   ],
   "availableChannel": {
@@ -240,7 +240,6 @@ const serviceSchema = {
   color: var(--color-text-tertiary);
 }
 
-/* Consultation Page Styles */
 .consultancy-hero {
   margin-bottom: 3rem;
 }
@@ -274,7 +273,6 @@ const serviceSchema = {
   margin-bottom: 1.5rem;
 }
 
-/* Shared card styles */
 .client-profile,
 .service-pillar,
 .engagement-model,
@@ -285,7 +283,6 @@ const serviceSchema = {
   padding: 1.5rem;
 }
 
-/* Who I Work With */
 .client-profiles {
   display: grid;
   gap: 1rem;
@@ -301,7 +298,6 @@ const serviceSchema = {
   color: var(--color-text-heading);
 }
 
-/* Service Pillars */
 .performance-note {
   margin-top: 2rem;
 }
@@ -351,7 +347,6 @@ const serviceSchema = {
   font-size: 0.8rem;
 }
 
-/* Engagement Models */
 .engagement-models {
   display: grid;
   gap: 1.5rem;
@@ -375,11 +370,6 @@ const serviceSchema = {
   margin-top: 0.5rem;
 }
 
-/* Case Study Section Styles */
-.case-study-section {
-  margin-bottom: 3rem;
-}
-
 .case-study-headline {
   margin-bottom: 1.5rem;
 }
@@ -390,13 +380,6 @@ const serviceSchema = {
   color: var(--color-text-heading);
   margin-bottom: 0.5rem;
   line-height: 1.4;
-}
-
-.case-study-headline h2 {
-  font-size: 1.2rem;
-  color: var(--color-text-secondary);
-  font-weight: 400;
-  margin: 0;
 }
 
 .client-overview {
@@ -512,7 +495,6 @@ const serviceSchema = {
 
 .technology-list {
   list-style: disc;
-  margin-left: 2rem;
   margin: 1rem 0 1rem 2rem;
   display: block;
 }
@@ -551,25 +533,6 @@ const serviceSchema = {
   font-style: normal;
 }
 
-/* Details/Summary accordion for case study */
-.case-study-section details > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.case-study-section details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.case-study-section details > summary::marker {
-  display: none;
-  content: '';
-}
-
-/* Consultancy page mobile responsive */
 @media (max-width: 768px) {
   .case-study-section {
     margin-bottom: 2rem;

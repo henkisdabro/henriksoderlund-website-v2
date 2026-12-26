@@ -1,5 +1,5 @@
 import { handle } from '@astrojs/cloudflare/handler';
-import { markdownTwinPath } from './utils/pageUrl';
+import { markdownTwinPath, pageUrl } from './utils/pageUrl';
 
 // 'unsafe-eval' in script-src is deliberate, not an oversight: the GTM
 // container has a Custom JavaScript variable (cjs - hit timestamp), and GTM
@@ -287,7 +287,7 @@ export default {
         const links = ['</llms.txt>; rel="describedby"; type="text/plain"'];
         if (twin) links.push(`<${twin}>; rel="alternate"; type="text/markdown"`);
         if (request.headers.get('host') === 'www.henriksoderlund.com') {
-          links.unshift(`<https://www.henriksoderlund.com${url.pathname}>; rel="canonical"`);
+          links.unshift(`<${pageUrl(url.pathname)}>; rel="canonical"`);
         }
         headers.set('Link', links.join(', '));
       }

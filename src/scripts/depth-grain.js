@@ -42,6 +42,12 @@ function init(root, hero) {
   // Haze geometry, mirrored on the CPU so lines can sample the colour under them.
   const haze = { mount: null, frame: reduce ? STILL_FRAME : 4000, w: 1, h: 1, S: 1, scale: 1, offX: 0, offY: 0, tx: 0, ty: 0, kx: 0, ky: 0, spots: [] };
 
+  const themeUniforms = () => ({
+    u_colors: theme.colours.map(([r, g, b, a]) => [r / 255, g / 255, b / 255, a]),
+    u_colorsCount: theme.colours.length,
+    u_grainOverlay: theme.grain,
+  });
+
   const readTheme = () => {
     const s = getComputedStyle(html);
     const nums = (name) => s.getPropertyValue(name).split(/[\s,/]+/).filter(Boolean).map(Number);
@@ -54,11 +60,7 @@ function init(root, hero) {
       colours: [1, 2, 3, 4, 5].map((i) => nums(`--haze-${i}`)),
       dark: html.dataset.theme === 'dark',
     };
-    haze.mount?.setUniforms({
-      u_colors: theme.colours.map(([r, g, b, a]) => [r / 255, g / 255, b / 255, a]),
-      u_colorsCount: theme.colours.length,
-      u_grainOverlay: theme.grain,
-    });
+    haze.mount?.setUniforms(themeUniforms());
   };
 
   // Quiet zone behind the name, lead and CTAs: lines there drop to a fraction
@@ -70,7 +72,6 @@ function init(root, hero) {
     return f + (1 - f) * smooth(0.8, 1.3, e);
   };
 
-  // --- Haze -----------------------------------------------------------------
   // Colour spot positions, the same formula as Paper's mesh gradient.
   const updateSpots = () => {
     const t = 0.5 * (haze.frame * 1e-3 + 41.5);
@@ -98,12 +99,10 @@ function init(root, hero) {
   const mountHaze = () => {
     try {
       haze.mount = new ShaderMount(hazeEl, meshGradientFragmentShader, {
-        u_colors: theme.colours.map(([r, g, b, a]) => [r / 255, g / 255, b / 255, a]),
-        u_colorsCount: theme.colours.length,
+        ...themeUniforms(),
         u_distortion: 0.5,
         u_swirl: 0.1,
         u_grainMixer: 0,
-        u_grainOverlay: theme.grain,
         u_fit: 1,
         u_scale: haze.scale,
         u_rotation: 0,
@@ -136,7 +135,6 @@ function init(root, hero) {
     }
   };
 
-  // --- Geometry -------------------------------------------------------------
   const measure = () => {
     const r0 = root.getBoundingClientRect();
     const lead = hero.querySelector('.lead').getBoundingClientRect();
@@ -171,7 +169,6 @@ function init(root, hero) {
     if (resized) seed();
   };
 
-  // --- Hairlines --------------------------------------------------------------
   const dist = (l, i, j) => { const p = l.nodes[i], q = l.nodes[j]; return Math.hypot(p.x - q.x, p.y - q.y); };
   const key = (i, j) => i * 128 + j;
 
@@ -330,7 +327,6 @@ function init(root, hero) {
     }
   };
 
-  // --- Loop -------------------------------------------------------------------
   const tick = (dt, t) => {
     for (const l of LAYERS) tickLinks(l, dt, t);
     // Pointer presence eases in and out; parallax and the haze follow slowly.

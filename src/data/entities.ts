@@ -13,8 +13,9 @@
  */
 
 import { ASCRIBE_URL, SANDCASTLE_KIT_URL, SANDCASTLE_KIT_SITE_URL } from './links';
+import { PERSON_ID } from '../utils/pageUrl';
 
-export interface EntityRef {
+interface EntityRef {
   '@type': string;
   '@id'?: string;
   name: string;
@@ -28,7 +29,7 @@ export interface EntityRef {
   isBasedOn?: string;
 }
 
-export const ENTITIES: Record<string, EntityRef> = {
+export const ENTITIES = {
   googleAnalytics: {
     '@type': 'Thing',
     name: 'Google Analytics 4',
@@ -151,7 +152,6 @@ export const ENTITIES: Record<string, EntityRef> = {
       'https://en.wikipedia.org/wiki/Large_language_model',
     ],
   },
-  // Advertising and search.
   programmaticAdvertising: {
     '@type': 'Thing',
     name: 'Programmatic advertising',
@@ -208,7 +208,7 @@ export const ENTITIES: Record<string, EntityRef> = {
     '@id': 'https://ascribe.to/#organization',
     name: 'ascribe',
     url: ASCRIBE_URL,
-    founder: { '@id': 'https://www.henriksoderlund.com/#person' },
+    founder: { '@id': PERSON_ID },
   },
   // Henrik's open-source kit. SoftwareSourceCode, not SoftwareApplication: it
   // is the repository being described, and it carries no rich-result rules.
@@ -219,7 +219,7 @@ export const ENTITIES: Record<string, EntityRef> = {
     codeRepository: SANDCASTLE_KIT_URL,
     license: 'https://opensource.org/licenses/MIT',
     programmingLanguage: 'TypeScript',
-    author: { '@id': 'https://www.henriksoderlund.com/#person' },
+    author: { '@id': PERSON_ID },
     isBasedOn: 'https://github.com/mattpocock/sandcastle',
   },
   perth: {
@@ -238,7 +238,7 @@ export const ENTITIES: Record<string, EntityRef> = {
       'https://en.wikipedia.org/wiki/Western_Australia',
     ],
   },
-};
+} satisfies Record<string, EntityRef>;
 
 /** Perth CBD, used as the centre of the service area rather than as a street address. */
 export const PERTH_GEO = {

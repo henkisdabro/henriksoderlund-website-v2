@@ -7,15 +7,6 @@ import { buildsData, TEASER_COUNT } from '../data/builds';
 import { sectionIcons } from '../utils/sectionIcons';
 
 const { skills } = expertiseData;
-import ascribeImage from '../assets/images/screenshots/ascribe.webp';
-import rottoSnorkelImage from '../assets/images/screenshots/rotto-snorkel.webp';
-import billsAutomationImage from '../assets/images/screenshots/bills-automation.webp';
-
-const imageMap: Record<string, ImageMetadata> = {
-  ascribeImage,
-  rottoSnorkelImage,
-  billsAutomationImage,
-};
 ---
 
 <BaseLayout
@@ -98,7 +89,7 @@ const imageMap: Record<string, ImageMetadata> = {
             <h3>{project.title}</h3>
             <p>{project.tagline}</p>
             <span class="builds-teaser-peek" aria-hidden="true">
-              <Image src={imageMap[project.image]} alt="" width={520} loading="lazy" />
+              <Image src={project.image} alt="" width={520} loading="lazy" />
             </span>
           </a>
         ))}
@@ -114,7 +105,6 @@ const imageMap: Record<string, ImageMetadata> = {
 </BaseLayout>
 
 <style is:global>
-/* Skills Page Styles */
 .consultancy-section {
   margin-bottom: 2rem;
 }
@@ -320,7 +310,6 @@ const imageMap: Record<string, ImageMetadata> = {
   }
 }
 
-/* Expertise page mobile responsive */
 @media (max-width: 768px) {
   .consultancy-section h2,
   .builds-teaser-section h2,

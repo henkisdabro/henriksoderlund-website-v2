@@ -5,7 +5,7 @@ import { perthAnalyticsData } from '../data/perthAnalytics';
 import { CALENDLY_URL, productLink } from '../data/links';
 import { sectionIcons } from '../utils/sectionIcons';
 import { ENTITIES, PERTH_GEO } from '../data/entities';
-import { nodeId, pageUrl } from '../utils/pageUrl';
+import { nodeId, pageUrl, PRACTICE_ID } from '../utils/pageUrl';
 
 const canonicalUrl = pageUrl(Astro.url.pathname);
 
@@ -17,12 +17,12 @@ const serviceSchema = {
   "description": "Google Analytics 4 implementation, remediation and server-side Google Tag Manager deployment for businesses in Perth and Western Australia. First-party tracking, conversion APIs, BigQuery and Looker Studio reporting.",
   "url": canonicalUrl,
   "provider": {
-    "@id": "https://www.henriksoderlund.com/#practice"
+    "@id": PRACTICE_ID
   },
   "serviceType": "Analytics Implementation & Server-Side Tagging",
   "areaServed": [
-    { ...ENTITIES.perth },
-    { ...ENTITIES.westernAustralia },
+    ENTITIES.perth,
+    ENTITIES.westernAustralia,
     { "@type": "Country", "name": "Australia", "sameAs": "https://www.wikidata.org/wiki/Q408" },
     {
       "@type": "GeoCircle",
@@ -121,7 +121,6 @@ const faqSchema = {
       </ul>
     </section>
 
-    <!-- Spine: the four-stage ladder, covering the whole practice -->
     <section class="perth-section">
       <h2 id="how-the-work-stacks-up"><span class="section-icon" aria-hidden="true" set:html={sectionIcons.layers} />{perthAnalyticsData.ladder.title}</h2>
       <p class="perth-intro">{perthAnalyticsData.ladder.intro}</p>
@@ -140,7 +139,6 @@ const faqSchema = {
       <p class="perth-note">{perthAnalyticsData.ladder.note}</p>
     </section>
 
-    <!-- Trust: checkable artefacts, not adjectives -->
     <section class="perth-section">
       <h2 id="proof"><span class="section-icon" aria-hidden="true" set:html={sectionIcons.gitBranch} />{perthAnalyticsData.proof.title}</h2>
       <p class="perth-intro">{perthAnalyticsData.proof.intro}</p>
@@ -216,11 +214,11 @@ const faqSchema = {
       </div>
     </section>
 
-    <!-- Folding rows. Each row's heading holds a button rather than sitting
+    {/* Folding rows. Each row's heading holds a button rather than sitting
          inside a <summary>, which screen readers expose as a button and so
          drop the heading from. The markup above is fully open: this script
          is what folds every row but the first, so with no script the content
-         is simply all there. It runs before the rows are painted. -->
+         is simply all there. It runs before the rows are painted. */}
     <script is:inline data-csp>
       (function () {
         function panelOf(trigger) {
@@ -253,7 +251,7 @@ const faqSchema = {
       })();
     </script>
 
-    <!-- The page's only diagram: server-side tagging is the one thing hard to explain in a sentence -->
+    {/* The page's only diagram: server-side tagging is the one thing hard to explain in a sentence */}
     <section class="perth-section">
       <h2 id="how-server-side-tagging-works"><span class="section-icon" aria-hidden="true" set:html={sectionIcons.cpu} />How server-side tagging changes the path</h2>
       <p class="perth-intro">Four requests leave the browser and most get blocked. One request leaves instead, to a subdomain of your own domain, and the forwarding happens server-side.</p>
@@ -543,7 +541,6 @@ const faqSchema = {
   line-height: 1.6;
 }
 
-/* Folding rows: services and symptoms open one at a time on demand. */
 .perth-accordion {
   margin-top: 1.5rem;
   border: 1px solid var(--color-border-primary);
@@ -876,7 +873,6 @@ const faqSchema = {
   line-height: 1.4;
 }
 
-/* Diagram */
 .perth-diagram {
   border: 1px solid var(--color-border-primary);
   border-radius: 10px;
@@ -912,7 +908,6 @@ const faqSchema = {
 .dg-cross { stroke: var(--color-error-text); stroke-width: 1.5; stroke-linecap: round; }
 .dg-rule { stroke: var(--color-border-subtle); stroke-width: 1; }
 
-/* Credentials */
 .perth-credentials {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -937,7 +932,6 @@ const faqSchema = {
 .perth-credential svg { color: var(--color-accent); flex-shrink: 0; margin-top: 0.28rem; }
 .perth-credential strong { color: var(--color-text-heading); display: block; }
 
-/* Closing call to action */
 .perth-cta {
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border-primary);

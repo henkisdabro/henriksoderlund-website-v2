@@ -21,8 +21,8 @@ import depthGrainSrc from '../generated/depth-grain.js?url';
 >
   <div class="gg-field" id="gg-field" slot="backdrop" aria-hidden="true"><div class="gg-haze"></div><canvas class="gg-far"></canvas><canvas class="gg-near"></canvas></div>
 
-  <!-- Hero entrance: once per session, never under reduced motion. Runs before
-       the hero is parsed, so the first paint already starts the animation. -->
+  {/* Hero entrance: once per session, never under reduced motion. Runs before
+       the hero is parsed, so the first paint already starts the animation. */}
   <script is:inline data-csp>
     (function () {
       let seen = null;
@@ -104,9 +104,9 @@ import depthGrainSrc from '../generated/depth-grain.js?url';
   </div>
 </BaseLayout>
 
-<!-- Depth over grain: a faint mesh gradient in the accent family (Paper
+{/* Depth over grain: a faint mesh gradient in the accent family (Paper
      Shaders, WebGL2) with film grain, under drifting hairlines that take their
-     tint from it. Source in src/scripts/depth-grain.js. -->
+     tint from it. Source in src/scripts/depth-grain.js. */}
 <script is:inline data-csp define:vars={{ depthGrainSrc }}>
   const s = document.createElement('script');
   s.src = depthGrainSrc;
@@ -114,7 +114,6 @@ import depthGrainSrc from '../generated/depth-grain.js?url';
 </script>
 
 <style is:global>
-/* Home Page Styles */
 .hero-section {
   text-align: center;
   margin-bottom: 3rem;

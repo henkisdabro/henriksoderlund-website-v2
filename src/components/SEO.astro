@@ -1,5 +1,5 @@
 ---
-import { markdownTwinUrl, pageUrl, SITE_ORIGIN } from '../utils/pageUrl';
+import { markdownTwinUrl, OG_IMAGE, pageUrl } from '../utils/pageUrl';
 
 interface Props {
   title: string;
@@ -12,7 +12,6 @@ interface Props {
 const { title, description, ogType = 'website', robots } = Astro.props;
 
 const canonicalHref = pageUrl(Astro.url.pathname);
-const ogImageURL = `${SITE_ORIGIN}/og_image.png`;
 
 const robotsContent =
   robots ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -20,23 +19,20 @@ const robotsContent =
 const markdownURL = markdownTwinUrl(Astro.url.pathname);
 ---
 
-<!-- Canonical -->
 <link rel="canonical" href={canonicalHref} />
 
-<!-- Indexing -->
 <meta name="robots" content={robotsContent} />
 
-<!-- Plain-text twin of this page, for agents and answer engines -->
+{/* Plain-text twin of this page, for agents and answer engines */}
 {markdownURL && (
   <link rel="alternate" type="text/markdown" href={markdownURL} title="Markdown version" />
 )}
 
-<!-- Open Graph -->
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonicalHref} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={ogImageURL} />
+<meta property="og:image" content={OG_IMAGE} />
 <meta property="og:image:alt" content="Portrait of Henrik Soderlund on a light background with name and title text" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -52,15 +48,13 @@ const markdownURL = markdownTwinUrl(Astro.url.pathname);
   </>
 )}
 
-<!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content="@henkis" />
 <meta name="twitter:creator" content="@henkis" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={ogImageURL} />
+<meta name="twitter:image" content={OG_IMAGE} />
 <meta name="twitter:image:alt" content="Portrait of Henrik Soderlund on a light background with name and title text" />
 
-<!-- SEO Verification -->
 <meta name="google-site-verification" content="TVUdAh0RA_yjsXKKjybCDe7JsKnXBhYFbcRPoJy03rc" />
 <meta name="ahrefs-site-verification" content="bc08e3a49be838e1d8cfa2eabc5bf8e7d833c572e09db62742db9ed9917d6ada" />

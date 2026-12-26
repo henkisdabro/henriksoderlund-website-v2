@@ -9,6 +9,13 @@
 /** Production origin, with no trailing slash. `Astro.site` stringifies with one. */
 export const SITE_ORIGIN = 'https://www.henriksoderlund.com';
 
+/** `@id`s of the two sitewide JSON-LD nodes other pages point at. */
+export const PERSON_ID = `${SITE_ORIGIN}/#person`;
+export const PRACTICE_ID = `${SITE_ORIGIN}/#practice`;
+
+/** The 1200x630 picture shown when a page is shared. */
+export const OG_IMAGE = `${SITE_ORIGIN}/og_image.png`;
+
 /**
  * Absolute canonical URL for a route.
  *
