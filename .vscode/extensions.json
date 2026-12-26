@@ -1,24 +1,16 @@
 {
 	"recommendations": [
 		// Core Development
-		"esbenp.prettier-vscode",
-		"dbaeumer.vscode-eslint",
+		"oxc.oxc-vscode",
 
 		// Astro Development
 		"astro-build.astro-vscode",
 		"formulahendry.auto-rename-tag",
 
-		// Cloudflare Workers
-		"cloudflare.vscode-cloudflare-workers",
-
-		// AI Assistant
-		"anthropic.claude-dev",
-
 		// Code Quality & Productivity
 		"streetsidesoftware.code-spell-checker",
 		"usernamehw.errorlens",
 		"christian-kohler.path-intellisense",
-		"ms-vscode.vscode-json",
 
 		// Git & Version Control
 		"eamodio.gitlens",
@@ -26,10 +18,8 @@
 
 		// File Management
 		"christian-kohler.npm-intellisense",
-		"ms-vscode.vscode-package-json",
 
 		// Optional but Helpful
-		"ms-vscode.vscode-markdown",
 		"redhat.vscode-yaml"
 	],
 	"unwantedRecommendations": [

@@ -62,9 +62,7 @@ When creating new tests:
 
 2. **Execute Validation**
    ```bash
-   pnpm run lint
-   pnpm run build      # type check (astro check), build, then scripts/verify-build.mjs
-   pnpm run test:e2e   # lint, build, then the Playwright suite
+   pnpm run test:e2e   # lint, type check, build, scripts/verify-build.mjs, then the Playwright suite
    ```
 
 3. **Handle Failures**

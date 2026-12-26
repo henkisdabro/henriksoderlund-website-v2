@@ -33,38 +33,6 @@
 			"presentation": {
 				"reveal": "always"
 			},
-			"problemMatcher": ["$eslint-stylish"]
-		},
-		{
-			"label": "typecheck",
-			"type": "npm",
-			"script": "check",
-			"group": "test",
-			"presentation": {
-				"reveal": "always"
-			},
-			"problemMatcher": ["$tsc"]
-		},
-		{
-			"label": "wrangler deploy",
-			"type": "npm",
-			"script": "deploy",
-			"group": "build",
-			"presentation": {
-				"reveal": "always"
-			},
-			"problemMatcher": []
-		},
-		{
-			"label": "wrangler dev",
-			"type": "shell",
-			"command": "npx",
-			"args": ["wrangler", "dev", "--local"],
-			"group": "build",
-			"presentation": {
-				"reveal": "always",
-				"panel": "new"
-			},
 			"problemMatcher": []
 		}
 	]

@@ -1,6 +1,6 @@
 // Verifies build output is valid - catches silent prerender failures
 // (e.g. env var validation errors that produce 0-byte HTML files).
-// Run after `npm run build` or as part of `npm run check`.
+// Last step of `pnpm run build`.
 
 import { statSync, existsSync, readFileSync } from 'node:fs';
 

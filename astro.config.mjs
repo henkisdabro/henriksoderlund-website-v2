@@ -26,10 +26,6 @@ export default defineConfig({
         const path = new URL(item.url).pathname;
         return { ...item, priority: priorities[path] || 0.5 };
       },
-      filter: (page) =>
-        !page.includes('/api/') &&
-        !page.endsWith('.md') &&
-        !page.includes('llms'),
     }),
   ],
 
@@ -69,10 +65,9 @@ export default defineConfig({
       sourcemap: true,
     },
 
-    // ...but the browser bundle must not ship maps. The one client script
-    // (expertise.astro's inline module) otherwise emits a .map carrying the
-    // full annotated TypeScript in `sourcesContent`, referenced by a
-    // sourceMappingURL comment in the built HTML.
+    // ...but the browser bundle must not ship maps. A client script bundled
+    // by Vite would otherwise emit a .map carrying the full annotated
+    // TypeScript in `sourcesContent`, referenced from the built HTML.
     environments: {
       client: {
         build: {

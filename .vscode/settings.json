@@ -6,13 +6,6 @@
 	},
 
 	// Editor Configuration
-	"editor.formatOnSave": true,
-	"editor.formatOnPaste": true,
-	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "explicit",
-		"source.organizeImports": "explicit"
-	},
-	"editor.defaultFormatter": "esbenp.prettier-vscode",
 	"editor.tabSize": 2,
 	"editor.insertSpaces": true,
 	"editor.detectIndentation": false,
@@ -22,27 +15,17 @@
 	"editor.guides.bracketPairs": true,
 
 	// TypeScript Configuration
-	"typescript.preferences.quoteStyle": "double",
 	"typescript.preferences.importModuleSpecifier": "relative",
 	"typescript.suggest.autoImports": true,
 	"typescript.updateImportsOnFileMove.enabled": "always",
 	"typescript.preferences.includePackageJsonAutoImports": "auto",
-
-	// ESLint Configuration
-	"eslint.workingDirectories": ["."],
-	"eslint.validate": [
-		"javascript",
-		"typescript",
-		"astro"
-	],
 
 	// File Explorer
 	"files.exclude": {
 		"**/node_modules": true,
 		"**/dist": true,
 		"**/.wrangler": true,
-		"**/*.tsbuildinfo": true,
-		"**/.eslintcache": true
+		"**/*.tsbuildinfo": true
 	},
 	"search.exclude": {
 		"**/node_modules": true,
@@ -68,16 +51,6 @@
 	"terminal.integrated.defaultProfile.windows": "PowerShell",
 	"terminal.integrated.env.windows": {},
 
-	// Cloudflare Workers
-	"cloudflareWorkers.enableLocalWorkersDev": true,
-
-	// Prettier Configuration (can be overridden by .prettierrc)
-	"prettier.semi": true,
-	"prettier.singleQuote": false,
-	"prettier.tabWidth": 2,
-	"prettier.trailingComma": "es5",
-	"prettier.printWidth": 80,
-
 	// Error Lens
 	"errorLens.enabledDiagnosticLevels": ["error", "warning"],
 	"errorLens.followCursor": "closestProblem",
@@ -89,7 +62,6 @@
 	// Spell Checker
 	"cSpell.words": [
 		"Cloudflare",
-		"Hono",
 		"Vite",
 		"Henrik",
 		"Söderlund",
@@ -97,31 +69,11 @@
 		"typecheck"
 	],
 
-	// Claude Code / AI Assistant Settings
-	"claude-dev.autoMode": false,
-	"claude-dev.maxRequestsPerTask": 50,
-
 	// Language Specific Settings
-	"[typescript]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
 	"[astro]": {
 		"editor.defaultFormatter": "astro-build.astro-vscode"
 	},
-	"[javascript]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[json]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[jsonc]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[css]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
 	"[markdown]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.wordWrap": "on"
 	}
 }
