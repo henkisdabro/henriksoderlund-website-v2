@@ -11,6 +11,8 @@ import { GITHUB_URL, productLink } from '../data/links';
 import { pageUrl, PERSON_ID } from '../utils/pageUrl';
 import { sectionIcons } from '../utils/sectionIcons';
 
+const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
+
 // The overlay shows each capture at its full resolution; the card shows a
 // downsized copy of the same file.
 const projects = await Promise.all(
@@ -24,6 +26,8 @@ const projects = await Promise.all(
       ...project,
       source,
       fullSrc: full.src,
+      // Shown in the card's address bar, and so part of its button's name.
+      address: project.url ? hostOf(project.url) : project.type,
       featured: i < FEATURED_COUNT || alone,
     };
   })
@@ -69,8 +73,6 @@ const itemListSchema = {
     item: buildNode(project),
   })),
 };
-
-const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 ---
 
 <BaseLayout
@@ -108,7 +110,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
             <button
               class="build-shot"
               type="button"
-              aria-label={`View ${project.title} fullscreen`}
+              aria-label={`View ${project.title}, ${project.address} Fullscreen`}
               data-full={project.fullSrc}
               data-title={project.title}
               data-url={project.url && productLink(project.url, 'builds-overlay-link')}
@@ -116,7 +118,7 @@ const hostOf = (url: string) => new URL(url).host.replace(/^www\./, '');
             >
               <span class="build-shot-chrome" aria-hidden="true">
                 <i></i><i></i><i></i>
-                <span class="build-shot-address">{project.url ? hostOf(project.url) : project.type}</span>
+                <span class="build-shot-address">{project.address}</span>
               </span>
               <span class="build-shot-frame">
                 {project.art === 'workflow' ? (
