@@ -1,5 +1,4 @@
 :root {
-  font-family: var(--font-body-alt);
   line-height: 1.6;
   font-weight: 400;
 
@@ -21,17 +20,13 @@
 
 a {
   font-weight: 500;
-  color: var(--color-link-default);
-  text-decoration: inherit;
 }
 a:hover {
   color: var(--color-link-hover);
 }
 
 body {
-  margin: 0;
   min-width: 320px;
-  min-height: 100vh;
 }
 
 h1, h2, h3 {
@@ -117,13 +112,11 @@ h3 {
   .error-message h1 {
     font-size: 2rem;
     margin: 1.5rem 0 0.5rem 0;
-    color: var(--color-text-primary);
   }
 
   .error-message p {
     font-size: 1.1rem;
     margin-bottom: 2rem;
-    color: var(--color-text-primary);
   }
 }
 
@@ -135,12 +128,10 @@ h3 {
 
   .error-message h1 {
     font-size: 1.8rem;
-    color: var(--color-text-primary);
   }
 
   .error-message p {
     font-size: 1rem;
-    color: var(--color-text-primary);
   }
 }
 
@@ -162,7 +153,6 @@ button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
-/* Mobile responsive adjustments */
 @media (max-width: 768px) {
   /* A percentage, not px: 15px at the default 16px, and it still follows a
      reader who has changed their browser's font size. */
@@ -170,24 +160,13 @@ button:focus-visible {
     font-size: 93.75%;
   }
 
-  body {
-    padding: 0 0.75rem;
-  }
-
-  h1 {
-    font-size: 2.5em;
-  }
-
   h2 {
-    font-size: 1.3em;
     line-height: 1.3;
     margin: 1.5rem 0 0.8rem 0;
   }
 
   h3 {
-    font-size: 1.1em;
     line-height: 1.4;
     margin: 1rem 0 0.4rem 0;
   }
-
 }

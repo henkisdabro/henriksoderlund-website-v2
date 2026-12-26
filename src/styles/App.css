@@ -1,4 +1,3 @@
-/* Reset and Base Styles */
 * {
   margin: 0;
   padding: 0;
@@ -44,7 +43,6 @@ p {
   }
 }
 
-/* Page Container Styles */
 .home-page,
 .expertise-page,
 .work-experience-page,
@@ -55,10 +53,8 @@ p {
   max-width: 800px;
   margin: 0 auto;
   width: 100%;
-  text-align: left; /* Reverted back to left */
 }
 
-/* Desktop top margins */
 @media (min-width: 1025px) {
   .home-page {
     margin-top: 4rem;
@@ -79,7 +75,6 @@ p {
   line-height: 1.6;
 }
 
-/* Typography Hierarchy */
 h1 {
   margin-bottom: 2rem;
 }
@@ -107,9 +102,6 @@ h5 {
   vertical-align: baseline;
 }
 
-
-
-/* Links */
 a {
   color: var(--color-accent);
   text-decoration: none;
@@ -119,7 +111,6 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Navigation Box Styles */
 .navigation-box {
   position: fixed;
   top: 20px;
@@ -169,13 +160,6 @@ a:hover {
   min-height: 16px;
 }
 
-.nav-box-header h4 {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--color-text-heading);
-}
-
 .collapse-btn {
   background: none;
   border: none;
@@ -194,7 +178,6 @@ a:hover {
   justify-content: center;
 }
 
-/* Hamburger Icon */
 .hamburger-icon {
   width: 16px;
   height: 12px;
@@ -219,20 +202,6 @@ a:hover {
   }
 }
 
-/* Collapsed state - hamburger */
-.navigation-box.collapsed .hamburger-icon span:nth-child(1) {
-  transform: translateY(0);
-}
-
-.navigation-box.collapsed .hamburger-icon span:nth-child(2) {
-  opacity: 1;
-}
-
-.navigation-box.collapsed .hamburger-icon span:nth-child(3) {
-  transform: translateY(0);
-}
-
-/* Expanded state - X */
 .navigation-box:not(.collapsed) .hamburger-icon span:nth-child(1) {
   transform: translateY(5px) rotate(45deg);
 }
@@ -244,7 +213,6 @@ a:hover {
 .navigation-box:not(.collapsed) .hamburger-icon span:nth-child(3) {
   transform: translateY(-5px) rotate(-45deg);
 }
-
 
 .collapse-btn:hover {
   background-color: var(--color-btn-hover-bg);
@@ -319,32 +287,22 @@ a:hover {
   color: var(--color-text-primary);
   text-decoration: none;
   transition: background-color 0.2s;
-  border: none;
-  border-radius: 0;
-  background: none;
   width: 100%;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-  box-shadow: none;
 }
 
 .nav-list a:hover {
   background-color: var(--color-nav-hover-bg);
   text-decoration: none;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
 }
 
-/* Suppress the UA / global button ring on pointer activation only - keyboard
-   focus keeps a visible indicator via :focus-visible below. */
+/* Suppress the browser's ring on pointer activation only - keyboard focus
+   keeps a visible indicator via :focus-visible below. */
 .nav-list a:focus {
   outline: none;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
 }
 
 .nav-list a:focus-visible {
@@ -358,11 +316,8 @@ a:hover {
   font-weight: 500;
 }
 
-/* Main content area - adjust for navigation box */
 .main-content {
   width: 100%;
-  margin-left: 0;
-  transition: margin-left 0.3s ease;
 }
 
 /* Jump targets for any #hash link must clear the fixed
@@ -387,16 +342,13 @@ a:hover {
   }
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .navigation-box {
-    position: fixed;
     top: 22px;
     left: 10px;
     right: auto;
     width: 42px;
     height: 42px;
-    border-radius: 8px;
     z-index: 1001;
     transition: width 0.3s ease, height 0.3s ease, border-radius 0.3s ease;
   }
@@ -413,8 +365,6 @@ a:hover {
     width: 320px;
     height: auto;
     border-radius: 12px;
-    top: 22px;
-    left: 10px;
     max-height: max(calc(100dvh - 180px), min(240px, calc(100dvh - 32px)));
   }
 
@@ -433,10 +383,6 @@ a:hover {
     max-height: none;
   }
 
-  .navigation-box.collapsed .nav-box-content {
-    display: none;
-  }
-
   .navigation-box.collapsed .nav-box-header {
     justify-content: center;
     align-items: center;
@@ -451,20 +397,16 @@ a:hover {
   }
 
   .navigation-box.collapsed .collapse-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
     width: 100%;
     height: 100%;
     border-radius: 8px;
     padding: 0;
   }
-  
+
   .main-content {
-    margin-left: 0;
     padding-top: 4rem;
   }
-  
+
   .home-page h1,
   .expertise-page h1,
   .work-experience-page h1,
@@ -476,7 +418,7 @@ a:hover {
   }
 }
 
-/* Shared toolbar icon button (theme toggle, social links) */
+/* Toolbar icon button (theme toggle) */
 .icon-button {
   display: flex;
   align-items: center;
@@ -560,7 +502,6 @@ a:hover {
   height: 17px;
 }
 
-/* Footer Styles */
 .site-footer {
   text-align: center;
   padding: 2rem 1rem;
@@ -597,12 +538,6 @@ a:hover {
   margin: 0 0.6rem;
 }
 
-.cloudflare-icon {
-  width: 20px;
-  height: 20px;
-}
-
-/* Responsive Design */
 @media (max-width: 768px) {
   .home-page,
   .expertise-page,
@@ -639,15 +574,12 @@ a:hover {
     content: none;
   }
 
-  /* Social link mobile styles */
   .social-links {
     right: 75px;
   }
 }
 
-/* ========================= PRINT STYLES ========================= */
 @media print {
-  /* Page setup with minimal header/footer spacing */
   @page {
     margin: 1.8cm 1.5cm 1.8cm 1.5cm;
     size: A4;
@@ -671,14 +603,12 @@ a:hover {
     color-scheme: light !important;
   }
 
-  /* Reset and base styles for print */
   * {
     -webkit-print-color-adjust: exact !important;
     color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Root and body adjustments */
   html, body {
     width: 100% !important;
     height: auto !important;
@@ -701,18 +631,14 @@ a:hover {
     border: none !important;
   }
 
-  /* Hide interactive and navigation elements */
   .navigation-box,
   .social-links,
   .site-footer,
   button,
-  input[type="button"],
-  input[type="submit"],
   .collapse-btn {
     display: none !important;
   }
 
-  /* Main content styling */
   .main-content {
     width: 100% !important;
     margin: 0 !important;
@@ -720,19 +646,16 @@ a:hover {
     max-width: none !important;
   }
 
-  /* Adjust content positioning for reduced header space */
   .main-content > *:first-child {
     margin-top: 0 !important;
   }
-  
-  /* Ensure H1 headings are positioned appropriately */
+
   .main-content h1:first-child,
   .main-content > *:first-child h1 {
     margin-top: 0 !important;
     padding-top: 0 !important;
   }
 
-  /* Page containers */
   .home-page,
   .expertise-page,
   .work-experience-page,
@@ -746,7 +669,6 @@ a:hover {
     padding: 0 !important;
   }
 
-  /* Typography for print - compact sizing */
   h1 {
     font-size: 18pt !important;
     line-height: 1.2 !important;
@@ -802,7 +724,6 @@ a:hover {
     widows: 2;
   }
 
-  /* Lead paragraph styling */
   .lead {
     font-size: 10pt !important;
     line-height: 1.3 !important;
@@ -811,7 +732,6 @@ a:hover {
     color: #000 !important;
   }
 
-  /* Lists */
   ul, ol {
     margin: 6pt 0 6pt 16pt !important;
     padding: 0 !important;
@@ -825,7 +745,6 @@ a:hover {
     text-align: justify !important;
   }
 
-  /* Content entries */
   .content-entry {
     margin: 0 0 10pt 0 !important;
     padding: 0 0 8pt 0 !important;
@@ -844,7 +763,6 @@ a:hover {
     margin: 0 0 4pt 0 !important;
   }
 
-  /* Images */
   img {
     max-width: 100% !important;
     height: auto !important;
@@ -861,7 +779,6 @@ a:hover {
     box-shadow: none !important;
   }
 
-  /* Links */
   a {
     color: #000 !important;
     text-decoration: underline !important;
@@ -889,7 +806,6 @@ a:hover {
     color: inherit;
   }
 
-  /* Hide URLs for relative links and anchors */
   a[href^="#"]:after,
   a[href^="/"]:after {
     content: "";
@@ -935,7 +851,6 @@ a:hover {
     max-width: none !important;
   }
 
-  /* Content sections */
   .content-section {
     margin: 0 0 10pt 0 !important;
   }
@@ -959,7 +874,6 @@ a:hover {
     white-space: pre !important;
   }
 
-  /* Country flags */
   .country-flag {
     width: 10pt !important;
     height: auto !important;
@@ -967,9 +881,6 @@ a:hover {
     vertical-align: baseline !important;
   }
 
-  /* Remove forced page breaks - allow natural flow */
-
-  /* Prevent orphans and widows - relaxed for compact layout */
   h1, h2, h3, h4, h5, h6 {
     orphans: 2;
     widows: 2;
@@ -980,7 +891,6 @@ a:hover {
     widows: 2;
   }
 
-  /* Ensure content fits properly */
   .not-found-container {
     padding: 0 !important;
     margin: 0 !important;
@@ -1137,7 +1047,6 @@ a:hover {
   }
 }
 
-/* CTA / Action Buttons */
 .submit-btn,
 .cta-primary,
 .cta-secondary {
