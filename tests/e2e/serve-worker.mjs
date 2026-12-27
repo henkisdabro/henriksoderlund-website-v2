@@ -16,6 +16,7 @@
 // read back exactly what would have been emailed.
 
 import { cpSync, createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { stripVTControlCharacters } from 'node:util';
 import cloudflare from '@astrojs/cloudflare';
 import { preview } from 'astro';
 import { WORKER_ROOT } from '../../scripts/strip-prerender-nonce.mjs';
@@ -27,7 +28,8 @@ const log = createWriteStream(`test-results/worker-${port}.log`);
 for (const stream of [process.stdout, process.stderr]) {
   const write = stream.write.bind(stream);
   stream.write = (chunk, ...rest) => {
-    log.write(chunk);
+    // Playwright and CI turn colours on; the codes would break the tests' parsing.
+    log.write(stripVTControlCharacters(Buffer.from(chunk).toString()));
     return write(chunk, ...rest);
   };
 }
