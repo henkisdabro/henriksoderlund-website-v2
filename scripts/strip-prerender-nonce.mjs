@@ -5,8 +5,8 @@
 // build too and stamps every <script> with a `nonce="<uuid>"` from that
 // build-time request. At request time the Worker rewrites it again with a
 // fresh nonce, so it is invisible in production - but the stale value is
-// still sitting in dist/client/*.html. If `assets.run_worker_first` ever
-// fell out of the built wrangler config the asset binding would serve those
+// still sitting in the built HTML. If `assets.runWorkerFirst` ever fell
+// out of the built Worker config the asset binding would serve those
 // files directly, pairing a stale nonce with a freshly issued CSP header and
 // blocking every inline script on every prerendered page.
 //
@@ -17,7 +17,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const CLIENT_ROOT = 'dist/client';
+// Where the build puts the Worker: its bundle, its assets and its config.
+export const WORKER_ROOT = '.cloudflare/output/v1/workers/default';
+export const CLIENT_ROOT = `${WORKER_ROOT}/assets`;
 
 // Shared with scripts/verify-build.mjs: the stripper and the assertion that it
 // ran are one contract, so they must walk the same files with the same pattern.

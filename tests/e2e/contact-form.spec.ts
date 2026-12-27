@@ -4,7 +4,7 @@ import { watchEmails } from './email';
 import { loadContainer, unforwardedKeys, type Container } from './gtm';
 import { CONTACT_EMAIL } from '../../src/data/links';
 
-// Pre-deploy: the built Worker under wrangler dev, three ways (see
+// Pre-deploy: the built Worker, served locally three ways (see
 // playwright.config.ts). A real browser fills the real form; the only
 // stand-ins are Turnstile's official test keys and Email Service's local
 // simulator, which records the message instead of delivering it.

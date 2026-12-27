@@ -41,7 +41,7 @@ Add these secrets to your GitHub repository settings (`Settings` > `Secrets and 
 
 3. **`CLOUDFLARE_ACCOUNT_ID`**
    - Found in Cloudflare dashboard sidebar
-   - Or run: `wrangler whoami`
+   - Or run: `pnpm exec cf auth whoami`
 
 The Worker needs its own secrets as well: see "Secrets" in `docs/LEAD-CAPTURE-TESTS.md`.
 
@@ -57,10 +57,10 @@ The following files are automatically generated during `astro build`:
 
 ### Text and Markdown Endpoints
 
-`scripts/verify-build.mjs` is the source of truth: its `textEndpoints` list names every endpoint the build must produce, and the build fails if one is missing or too small. At the time of writing that is:
+`scripts/verify-build.mjs` is the source of truth: its `textEndpoints` list names every endpoint the build must produce, and the build fails if one is missing or too small. At the time of writing that is, under `.cloudflare/output/v1/workers/default/assets/`:
 
-- `dist/client/llms.txt` and `dist/client/llms-full.txt`
-- `dist/client/index.html.md`, `expertise.md`, `builds.md`, `consultancy.md`, `perth-analytics-consultant.md`, `work-experience.md` and `contact.md`
+- `llms.txt` and `llms-full.txt`
+- `index.html.md`, `expertise.md`, `builds.md`, `consultancy.md`, `perth-analytics-consultant.md`, `work-experience.md` and `contact.md`
 
 They are generated from the `.md.ts` and `.txt.ts` endpoint files in `src/pages/` and follow the [llms.txt specification](https://llmstxt.org/).
 
@@ -86,7 +86,8 @@ Production deploys only from CI, on push to `main`. Do not deploy by hand: that 
 
 3. **Deployment fails**
    - Verify Cloudflare secrets are set correctly
-   - Check `wrangler.json` configuration
+   - Check `cloudflare.config.ts`
+   - **"Aborting the upload operation because of conflicts"**: the Worker was last changed outside CI, in the dashboard or through the API, and `cf` will not overwrite that. The log shows what differs. Copy anything worth keeping into `cloudflare.config.ts`, then deploy once with `--force` added to the deploy step
    - **Most common**: Ensure Cloudflare automatic builds are disabled
 
 ### Conflicting Deployments
@@ -99,20 +100,20 @@ If you see duplicate deployments or build conflicts:
 
 2. **GitHub Actions Logs**
    - Check if deployment step completed successfully
-   - Look for wrangler command output
+   - Look for the `cf deploy` output
 
-3. **Wrangler CLI Debug**
+3. **Check a deploy locally**
 
    ```bash
-   # Test deployment locally
+   # Uploads nothing and needs no login
    pnpm run build
-   npx wrangler deploy --dry-run
+   pnpm exec cf deploy --prebuilt --dry-run
    ```
 
 ### File Verification Errors
 
 `pnpm run build` ends with `scripts/verify-build.mjs`, which checks that the pages, the text
-endpoints, the sitemaps and the server files exist under `dist/` and are not empty. The lists are at
+endpoints, the sitemaps and the server files exist under `.cloudflare/output/` and are not empty. The lists are at
 the top of that script.
 
 If a `.md` endpoint fails, check the `.md.ts` endpoint files in `src/pages/`.

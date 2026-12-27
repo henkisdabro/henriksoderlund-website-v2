@@ -4,7 +4,9 @@
 
 import { statSync, existsSync, readFileSync } from 'node:fs';
 
-import { CLIENT_ROOT, NONCE_ATTR, htmlFiles } from './strip-prerender-nonce.mjs';
+import { CLIENT_ROOT, NONCE_ATTR, WORKER_ROOT, htmlFiles } from './strip-prerender-nonce.mjs';
+
+const WORKER_CONFIG = `${WORKER_ROOT}/worker.config.json`;
 
 // A pass prints one summary line; each check's OK line and section header show
 // only in a terminal or with VERBOSE=1 (QUIET=1 forces the short form). Agents
@@ -26,36 +28,36 @@ function section(label) {
 }
 
 const htmlPages = [
-  { path: 'dist/client/index.html', minBytes: 10000 },
-  { path: 'dist/client/expertise/index.html', minBytes: 10000 },
-  { path: 'dist/client/builds/index.html', minBytes: 10000 },
-  { path: 'dist/client/consultancy/index.html', minBytes: 10000 },
-  { path: 'dist/client/perth-analytics-consultant/index.html', minBytes: 10000 },
-  { path: 'dist/client/work-experience/index.html', minBytes: 5000 },
-  { path: 'dist/client/privacy/index.html', minBytes: 2000 },
-  { path: 'dist/client/404.html', minBytes: 1000 },
+  { path: `${CLIENT_ROOT}/index.html`, minBytes: 10000 },
+  { path: `${CLIENT_ROOT}/expertise/index.html`, minBytes: 10000 },
+  { path: `${CLIENT_ROOT}/builds/index.html`, minBytes: 10000 },
+  { path: `${CLIENT_ROOT}/consultancy/index.html`, minBytes: 10000 },
+  { path: `${CLIENT_ROOT}/perth-analytics-consultant/index.html`, minBytes: 10000 },
+  { path: `${CLIENT_ROOT}/work-experience/index.html`, minBytes: 5000 },
+  { path: `${CLIENT_ROOT}/privacy/index.html`, minBytes: 2000 },
+  { path: `${CLIENT_ROOT}/404.html`, minBytes: 1000 },
 ];
 
 const textEndpoints = [
-  { path: 'dist/client/llms.txt', minBytes: 500 },
-  { path: 'dist/client/llms-full.txt', minBytes: 5000 },
-  { path: 'dist/client/expertise.md', minBytes: 500 },
-  { path: 'dist/client/builds.md', minBytes: 500 },
-  { path: 'dist/client/consultancy.md', minBytes: 500 },
-  { path: 'dist/client/perth-analytics-consultant.md', minBytes: 500 },
-  { path: 'dist/client/work-experience.md', minBytes: 500 },
-  { path: 'dist/client/contact.md', minBytes: 100 },
-  { path: 'dist/client/index.html.md', minBytes: 100 },
+  { path: `${CLIENT_ROOT}/llms.txt`, minBytes: 500 },
+  { path: `${CLIENT_ROOT}/llms-full.txt`, minBytes: 5000 },
+  { path: `${CLIENT_ROOT}/expertise.md`, minBytes: 500 },
+  { path: `${CLIENT_ROOT}/builds.md`, minBytes: 500 },
+  { path: `${CLIENT_ROOT}/consultancy.md`, minBytes: 500 },
+  { path: `${CLIENT_ROOT}/perth-analytics-consultant.md`, minBytes: 500 },
+  { path: `${CLIENT_ROOT}/work-experience.md`, minBytes: 500 },
+  { path: `${CLIENT_ROOT}/contact.md`, minBytes: 100 },
+  { path: `${CLIENT_ROOT}/index.html.md`, minBytes: 100 },
 ];
 
 const sitemapFiles = [
-  { path: 'dist/client/sitemap-index.xml', minBytes: 100 },
-  { path: 'dist/client/sitemap-0.xml', minBytes: 500 },
+  { path: `${CLIENT_ROOT}/sitemap-index.xml`, minBytes: 100 },
+  { path: `${CLIENT_ROOT}/sitemap-0.xml`, minBytes: 500 },
 ];
 
 const serverFiles = [
-  { path: 'dist/server/entry.mjs', minBytes: 50 },
-  { path: 'dist/server/wrangler.json', minBytes: 100 },
+  { path: `${WORKER_ROOT}/bundle/entry.mjs`, minBytes: 50 },
+  { path: WORKER_CONFIG, minBytes: 100 },
 ];
 
 let failed = 0;
@@ -86,9 +88,9 @@ check('Sitemap files', sitemapFiles);
 check('Server bundle', serverFiles);
 
 // Guard against stale sitemap.xml returning (must not exist in build output)
-if (existsSync('dist/client/sitemap.xml')) {
+if (existsSync(`${CLIENT_ROOT}/sitemap.xml`)) {
   console.error(
-    `\n${RED}FAIL${RESET}: dist/client/sitemap.xml exists - stale static file must be removed from public/`,
+    `\n${RED}FAIL${RESET}: ${CLIENT_ROOT}/sitemap.xml exists - stale static file must be removed from public/`,
   );
   failed++;
 }
@@ -96,11 +98,11 @@ if (existsSync('dist/client/sitemap.xml')) {
 // No prerendered page may ship a baked-in CSP nonce. src/worker.ts runs
 // inside workerd during prerendering and stamps one in; scripts/strip-
 // prerender-nonce.mjs removes it again. If that step is skipped and
-// assets.run_worker_first is ever lost, the asset binding would serve a
+// assets.runWorkerFirst is ever lost, the asset binding would serve a
 // stale nonce against a freshly issued CSP header and block every inline
 // script on every prerendered page.
 //
-// Walks every HTML file in dist/client with the stripper's own walk and
+// Walks every built HTML file with the stripper's own walk and
 // pattern, rather than the eight pages listed above: a page added later is
 // stripped by that walk, and must be asserted by this one too.
 section('Prerendered HTML has no baked-in CSP nonce');
@@ -144,17 +146,16 @@ if (existsSync(CLIENT_ROOT)) {
   ok(`${marked} script(s) marked across the prerendered HTML`);
 }
 
-// Check wrangler.json has run_worker_first patched in
-const wranglerPath = 'dist/server/wrangler.json';
-if (existsSync(wranglerPath)) {
-  const config = JSON.parse(readFileSync(wranglerPath, 'utf-8'));
-  if (!config.assets?.run_worker_first) {
+// cloudflare.config.ts sets runWorkerFirst for production builds only.
+if (existsSync(WORKER_CONFIG)) {
+  const config = JSON.parse(readFileSync(WORKER_CONFIG, 'utf-8'));
+  if (!config.assets?.runWorkerFirst) {
     console.error(
-      `\n${RED}FAIL${RESET}: ${wranglerPath} missing assets.run_worker_first`,
+      `\n${RED}FAIL${RESET}: ${WORKER_CONFIG} missing assets.runWorkerFirst`,
     );
     failed++;
   } else {
-    ok('run_worker_first is patched');
+    ok('runWorkerFirst is on');
   }
 }
 

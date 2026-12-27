@@ -1,6 +1,6 @@
-// Reads back what the local Email Service simulator "sent". wrangler prints
+// Reads back what the local Email Service simulator "sent". It prints
 // each send_email call and writes its body to a file; serve-worker.mjs tees
-// that output to test-results/wrangler-<port>.log.
+// that output to test-results/worker-<port>.log.
 
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -12,7 +12,7 @@ const SEND = /send_email binding called with MessageBuilder:\nFrom: (.*)\nTo: (.
 
 /** Starts watching a local instance's log; only sends after this call count. */
 export function watchEmails(port: number) {
-  const path = `test-results/wrangler-${port}.log`;
+  const path = `test-results/worker-${port}.log`;
   const offset = readFileSync(path, 'utf-8').length;
 
   const sent = (): SentEmail[] =>
@@ -23,7 +23,7 @@ export function watchEmails(port: number) {
       text: readFileSync(m[4], 'utf-8'),
     }));
 
-  // wrangler can print a send some milliseconds after the page has its response.
+  // The simulator can print a send some milliseconds after the page has its response.
   const settled = async () => {
     await sleep(250);
     return sent();
