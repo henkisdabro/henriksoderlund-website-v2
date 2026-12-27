@@ -21,7 +21,7 @@ Astro middleware does not run for prerendered pages on Cloudflare: the asset bin
 - **Redirects** go in the `REDIRECTS` map in `src/worker.ts`. Astro's `redirects` config and `public/_redirects` both produce a 200 rewrite here, not a 301, because the asset binding intercepts first.
 - **`'unsafe-eval'` in the CSP is deliberate.** The GTM container has a Custom JavaScript variable (`cjs - hit timestamp`), and GTM runs those through eval: without `'unsafe-eval'` they silently resolve to `undefined`. Removing it is the obvious hardening move and the wrong one, unless that variable is first rebuilt as a custom template.
 - **`/wro1/*` is the Google tag gateway path**, proxied to Google by `tagGateway()` in `src/worker.ts`; only the apex redirect may run before it. Cloudflare's dashboard integration must stay off: it answers the path first and injects unnonced scripts into every page, even with "Set up tag" off. Do not allowlist those scripts. Switching it on is the emergency rollback if the proxy breaks. Only `www.henriksoderlund.com` loads the Live container; every other host loads Staging, by allowlist in `BaseLayout.astro`.
-- **`run_worker_first` must not appear in the source `wrangler.json`.** The Cloudflare Vite plugin picks it up in dev and routes Vite's own assets through the Worker, 404ing everything. `scripts/patch-wrangler.mjs` adds it to the built config only.
+- **`runWorkerFirst` stays tied to `mode === 'production'`** in `cloudflare.config.ts`. Off in production, prerendered pages lose their CSP and security headers; on in dev, Vite's own assets go through the Worker and 404.
 
 Rate limiting is Cloudflare WAF dashboard configuration, not code - do not look for it in the repo.
 
@@ -31,7 +31,7 @@ Rate limiting is Cloudflare WAF dashboard configuration, not code - do not look 
 
 ## Deeper docs
 
-- `docs/LOCAL-WORKER-TESTING.md` - running the Worker locally to check redirects, headers, CSP or the contact form. Read it before running Wrangler by hand.
+- `docs/LOCAL-WORKER-TESTING.md` - running the Worker locally to check redirects, headers, CSP or the contact form. Read it before serving the build by hand.
 - `docs/CONTENT-AND-SEO.md` - editing structured data, Open Graph, sitemap priorities, the llms.txt endpoints, or writing site copy.
 - `docs/DEPLOYMENT.md` - changing the CI workflow or the Cloudflare-side deployment setup.
 - `docs/LEAD-CAPTURE-TESTS.md` - touching the contact form, its email sending, a CTA or any dataLayer event. The suite gates deploys and fails on GTM drift by design.

@@ -33,7 +33,7 @@ flowchart TD
     T --> M["EMAIL binding: Cloudflare Email Service send_email"]
 ```
 
-Bindings in `wrangler.json`: `EMAIL` (`send_email`) and the `TURNSTILE_SITE_KEY` var. The Astro Cloudflare adapter adds the `ASSETS` binding at build time. `scripts/patch-wrangler.mjs` adds `run_worker_first` to the built config so the Worker sees prerendered pages too.
+`cloudflare.config.ts` configures the Worker: the `EMAIL` binding, the `TURNSTILE_SITE_KEY` var, the two secrets by name, and `runWorkerFirst`, so the Worker sees prerendered pages too. The Astro Cloudflare adapter adds the `ASSETS` binding at build time. The build goes to `.cloudflare/output/`.
 
 ### CI/CD
 
@@ -41,7 +41,7 @@ Bindings in `wrangler.json`: `EMAIL` (`send_email`) and the `TURNSTILE_SITE_KEY`
 flowchart LR
     P["PR or push to main"] --> B["Lint, build, verify-build"]
     B --> E["Playwright E2E against the built Worker"]
-    E -->|"main only"| D["Deploy with wrangler-action"]
+    E -->|"main only"| D["Deploy with cf"]
     D --> S["Post-deploy smoke test"]
     S --> PE["Playwright against production"]
     PE --> I["IndexNow for changed pages"]
@@ -54,8 +54,8 @@ Pull requests stop after the E2E step. The daily monitor is `.github/workflows/l
 
 | Area | Used |
 |------|------|
-| Framework | Astro 7 (`output: 'server'`, pages opt into prerendering), `@astrojs/cloudflare` 14, `@astrojs/sitemap` |
-| Runtime | Cloudflare Workers, Wrangler 4 |
+| Framework | Astro 7 (`output: 'server'`, pages opt into prerendering), `@astrojs/cloudflare` 15, `@astrojs/sitemap` |
+| Runtime | Cloudflare Workers, `cf` CLI 1 |
 | Language | TypeScript 6 |
 | Contact form | Astro Actions with Zod validation, Cloudflare Turnstile, Cloudflare Email Service |
 | Analytics | GTM served first-party via the `/wro1/*` tag gateway |
@@ -93,7 +93,7 @@ Requires Node 24 and pnpm (`corepack enable` provisions the pinned version).
 pnpm install
 pnpm run dev          # http://localhost:4321
 pnpm run lint         # oxlint
-pnpm run build        # depth-grain bundle, astro check, build, wrangler patch, nonce strip, verify-build
+pnpm run build        # depth-grain bundle, astro check, build, nonce strip, verify-build
 pnpm run test:e2e     # build, then Playwright against the built Worker
 ```
 

@@ -54,28 +54,8 @@ export default defineConfig({
   // No page or action uses Astro sessions. Opting out stops the Cloudflare
   // adapter auto-wiring the KV session driver and drops the session runtime
   // from the Worker bundle. It also removes the auto-provisioned SESSION KV
-  // binding from the generated wrangler config.
+  // binding from the built Worker config.
   session: false,
-
-  vite: {
-    // Server sourcemaps are required: the Cloudflare Vite plugin does not
-    // generate them itself and wrangler.json sets `upload_source_maps: true`,
-    // so without these Workers Observability stack traces stay minified.
-    build: {
-      sourcemap: true,
-    },
-
-    // ...but the browser bundle must not ship maps. A client script bundled
-    // by Vite would otherwise emit a .map carrying the full annotated
-    // TypeScript in `sourcesContent`, referenced from the built HTML.
-    environments: {
-      client: {
-        build: {
-          sourcemap: false,
-        },
-      },
-    },
-  },
 
   env: {
     schema: {

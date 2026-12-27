@@ -5,12 +5,13 @@ import { CONTACT_SYNTHETIC_TOKEN, TURNSTILE_SECRET_KEY } from 'astro:env/server'
 import { CONTACT_EMAIL } from '../data/links';
 
 // The apex is onboarded to Cloudflare Email Service alongside Google Workspace.
-// Must match allowed_sender_addresses in wrangler.json.
+// Must match allowedSenderAddresses in cloudflare.config.ts.
 const SENDER = 'noreply@henriksoderlund.com';
 
 // Where a synthetic check (tests/e2e/production.spec.ts) sends instead of
 // CONTACT_EMAIL. A Gmail filter archives this alias, and a leaked token can
-// reach nothing else. Must match allowed_destination_addresses in wrangler.json.
+// reach nothing else. Must match allowedDestinationAddresses in
+// cloudflare.config.ts.
 const SYNTHETIC_RECIPIENT = 'admin+synthetic@henriksoderlund.com';
 
 // Holds a hash of the token a message was sent with. Refreshing the result

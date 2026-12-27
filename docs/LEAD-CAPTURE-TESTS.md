@@ -8,7 +8,7 @@ This suite checks the outcome instead. It is Playwright, in `tests/e2e/`, with o
 
 | When | Command | Target | Specs |
 |---|---|---|---|
-| Every PR and push, **gates the deploy** | `pnpm run test:e2e` | built Worker under `wrangler dev` | every spec in `tests/e2e/` except `production` |
+| Every PR and push, **gates the deploy** | `pnpm run test:e2e` | built Worker, served locally | every spec in `tests/e2e/` except `production` |
 | After every deploy | `pnpm run test:prod` | www.henriksoderlund.com | every spec in `tests/e2e/` except `contact-form` and `contact-form-back` |
 | Daily, 06:00 Perth (`lead-capture-monitor.yml`) | `pnpm run test:prod` | www.henriksoderlund.com | same |
 
@@ -18,7 +18,7 @@ The daily run exists because neither of those failures came from a deploy. GitHu
 
 ## Local target: the real form, three ways
 
-`serve-worker.mjs` runs the production build (`dist/server`, including `src/worker.ts` and its CSP) three times over:
+`serve-worker.mjs` runs a copy of the production build (including `src/worker.ts` and its CSP) three times over:
 
 | Port | Turnstile secret | Proves |
 |---|---|---|
@@ -26,7 +26,7 @@ The daily run exists because neither of those failures came from a deploy. GitHu
 | 8802 | always fails | a bot block sends nothing and logs `form_error` as `bot_check`; the synthetic-check path works |
 | 8803 | passes, send refused | a send failure shows the mailto fallback, never success, and logs `error_reason` |
 
-A real browser fills the real form. The stand-ins are Turnstile's official test keys and the Email Service local simulator, which records each message in the wrangler log instead of delivering it (`email.ts` reads it back). The server still makes a real siteverify call. The page's built-in site key is swapped for the test key in-flight, because the production key refuses `127.0.0.1`.
+A real browser fills the real form. The stand-ins are Turnstile's official test keys and the Email Service local simulator, which records each message in the server log instead of delivering it (`email.ts` reads it back). The server still makes a real siteverify call. The page's built-in site key is swapped for the test key in-flight, because the production key refuses `127.0.0.1`.
 
 Reply-To is the one field the simulator does not record, so no local test covers it.
 
@@ -34,7 +34,7 @@ The three ports are fixed, and a run stops with an "already used" error if one o
 
 ## Production target
 
-- **Synthetic submission.** A POST carrying `X-Synthetic-Check: <CONTACT_SYNTHETIC_TOKEN>` skips the human challenge but nothing else. The Action still calls siteverify and requires the exact `invalid-input-response` rejection, which a valid secret gives a dummy token (a bad secret gives `invalid-input-secret`). It then sends through the real `send_email` binding and sending domain, to `admin+synthetic@henriksoderlund.com` instead of the inbox. A leaked token can reach only that alias, which a Gmail filter archives. The binding's `allowed_destination_addresses` enforces the same limit at the platform level.
+- **Synthetic submission.** A POST carrying `X-Synthetic-Check: <CONTACT_SYNTHETIC_TOKEN>` skips the human challenge but nothing else. The Action still calls siteverify and requires the exact `invalid-input-response` rejection, which a valid secret gives a dummy token (a bad secret gives `invalid-input-secret`). It then sends through the real `send_email` binding and sending domain, to `admin+synthetic@henriksoderlund.com` instead of the inbox. A leaked token can reach only that alias, which a Gmail filter archives. The binding's `allowedDestinationAddresses` enforces the same limit at the platform level.
 - **Live CSP.** `/contact` loads the Turnstile iframe with zero CSP violations once a field is focused (Turnstile loads on first use of the form, not with the page), with no exceptions. If Cloudflare's injected tag-gateway loader scripts show up as violations, the dashboard tag-gateway integration has been switched back on: turn it off (see AGENTS.md) rather than allowlisting them.
 - **Calendly.** The event behind every booking CTA renders and has a bookable time this month or next.
 
@@ -61,6 +61,6 @@ A plain click on any Calendly link opens the booking page in an on-site `<dialog
 
 ## Secrets
 
-`TURNSTILE_SECRET_KEY` must be set on the Worker (`wrangler secret put TURNSTILE_SECRET_KEY`); without it the form refuses every message.
+`TURNSTILE_SECRET_KEY` must be set on the Worker (`pnpm exec cf workers secrets update TURNSTILE_SECRET_KEY --worker henriksoderlund-website-v2`); without it the form refuses every message.
 
-`CONTACT_SYNTHETIC_TOKEN` must hold the same value in two places: as a Worker secret (`wrangler secret put CONTACT_SYNTHETIC_TOKEN`) and as a GitHub Actions secret. The production synthetic test fails in CI if the GitHub one is missing. It skips locally unless you export it.
+`CONTACT_SYNTHETIC_TOKEN` must hold the same value in two places: as a Worker secret (the same command with its name) and as a GitHub Actions secret. The production synthetic test fails in CI if the GitHub one is missing. It skips locally unless you export it.

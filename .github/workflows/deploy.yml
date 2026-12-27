@@ -84,17 +84,19 @@ jobs:
       - name: Snapshot live pages for IndexNow
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
-          grep -o '<loc>[^<]*' dist/client/sitemap-0.xml | sed 's/<loc>//' > "$RUNNER_TEMP/indexnow-urls.txt"
+          grep -o '<loc>[^<]*' .cloudflare/output/v1/workers/default/assets/sitemap-0.xml | sed 's/<loc>//' > "$RUNNER_TEMP/indexnow-urls.txt"
           while read -r url; do
             echo "$url $(curl -s --compressed --max-time 15 "$url" | sed -E 's/ nonce="[^"]*"//g' | sha256sum | cut -d' ' -f1)"
           done < "$RUNNER_TEMP/indexnow-urls.txt" > "$RUNNER_TEMP/indexnow-before.txt"
 
       - name: Deploy to Cloudflare Workers
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # --prebuilt uploads the build the tests just ran against.
+        run: pnpm exec cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: 'false'
 
       - name: Post-deploy smoke test
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

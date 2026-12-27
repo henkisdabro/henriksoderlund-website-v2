@@ -5,7 +5,8 @@
     "src",
     "tests",
     "playwright.config.ts",
-    "worker-configuration.d.ts"
+    "cloudflare.config.ts",
+    ".cloudflare/types"
   ],
   "exclude": ["dist", "src/generated"],
   "compilerOptions": {

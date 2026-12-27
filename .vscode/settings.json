@@ -1,7 +1,6 @@
 {
 	// File Associations
 	"files.associations": {
-		"wrangler.json": "jsonc",
 		"*.env*": "dotenv"
 	},
 
@@ -24,13 +23,13 @@
 	"files.exclude": {
 		"**/node_modules": true,
 		"**/dist": true,
-		"**/.wrangler": true,
+		"**/.cloudflare": true,
 		"**/*.tsbuildinfo": true
 	},
 	"search.exclude": {
 		"**/node_modules": true,
 		"**/dist": true,
-		"**/.wrangler": true
+		"**/.cloudflare": true
 	},
 
 	// Git Configuration
@@ -65,7 +64,6 @@
 		"Vite",
 		"Henrik",
 		"Söderlund",
-		"wrangler",
 		"typecheck"
 	],
 
