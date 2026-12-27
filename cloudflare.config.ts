@@ -6,7 +6,9 @@ export default defineConfig(({ mode }) => ({
     compatibilityDate: '2026-03-01',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/worker.ts',
-    observability: { enabled: true },
+    // Issues groups crashes, 5xx responses and console.error calls in the
+    // dashboard, so a visitor's failed contact message shows up there.
+    observability: { enabled: true, issues: { enabled: true } },
     // The Worker must see every request, prerendered pages included: they get
     // their security headers and CSP nonce there. Not in dev, where it would
     // answer Vite's own asset requests with a 404.
