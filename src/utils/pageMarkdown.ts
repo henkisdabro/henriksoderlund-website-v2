@@ -164,6 +164,8 @@ ${engagements}
 
 ${caseStudy.headline}
 
+${caseStudy.context}
+
 Client: ${caseStudy.client.type}
 Team: ${caseStudy.client.team}
 Challenge: ${caseStudy.client.challenge}
@@ -189,8 +191,6 @@ ${results}
 ### ${caseStudy.technologies.title}
 
 ${technologies}
-
-> "${caseStudy.testimonial.quote}" - ${caseStudy.testimonial.author}
 
 ## ${qualityGuarantee.title}
 

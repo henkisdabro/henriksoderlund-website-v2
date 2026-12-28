@@ -140,6 +140,7 @@ const serviceSchema = {
       <div class="case-study-headline">
         <p class="headline-metrics">{consultationData.caseStudy.headline}</p>
         <h3>{consultationData.caseStudy.title}</h3>
+        <p>{consultationData.caseStudy.context}</p>
       </div>
 
       <div class="client-overview">
@@ -195,13 +196,6 @@ const serviceSchema = {
               <li>{tech}</li>
             ))}
           </ul>
-        </div>
-
-        <div class="testimonial-section">
-          <blockquote class="case-study-testimonial">
-            <p>"{consultationData.caseStudy.testimonial.quote}"</p>
-            <cite>- {consultationData.caseStudy.testimonial.author}</cite>
-          </blockquote>
         </div>
       </div>
     </section>
@@ -400,8 +394,7 @@ const serviceSchema = {
 .challenge-section,
 .solution-section,
 .results-section,
-.technology-section,
-.testimonial-section {
+.technology-section {
   background: var(--color-bg-primary);
   border-radius: 8px;
   padding: 1.5rem;
@@ -506,33 +499,6 @@ const serviceSchema = {
   line-height: 1.4;
 }
 
-.testimonial-section {
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-primary);
-  text-align: center;
-}
-
-.case-study-testimonial {
-  margin: 0;
-  border: none;
-  padding: 0;
-}
-
-.case-study-testimonial p {
-  font-size: 1rem;
-  line-height: 1.6;
-  margin: 0 0 1rem 0;
-  font-style: italic;
-  color: var(--color-text-secondary);
-}
-
-.case-study-testimonial cite {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-text-heading);
-  font-style: normal;
-}
-
 @media (max-width: 768px) {
   .case-study-section {
     margin-bottom: 2rem;
@@ -542,8 +508,7 @@ const serviceSchema = {
   .challenge-section,
   .solution-section,
   .results-section,
-  .technology-section,
-  .testimonial-section {
+  .technology-section {
     padding: 1rem;
   }
 
@@ -563,10 +528,6 @@ const serviceSchema = {
   .solution-components {
     gap: 0.75rem;
   }
-
-  .case-study-testimonial p {
-    font-size: 0.9rem;
-  }
 }
 
 @media print {
@@ -579,8 +540,7 @@ const serviceSchema = {
   .challenge-section,
   .solution-section,
   .results-section,
-  .technology-section,
-  .testimonial-section {
+  .technology-section {
     background: none !important;
     border: none !important;
     border-radius: 0 !important;
@@ -688,28 +648,6 @@ const serviceSchema = {
     color: #333 !important;
     display: block !important;
     margin-top: 1pt !important;
-  }
-
-  .testimonial-section {
-    background: none !important;
-    border: 0.5pt solid #ccc !important;
-    text-align: center !important;
-    padding: 6pt !important;
-  }
-
-  .case-study-testimonial p {
-    font-size: 9pt !important;
-    line-height: 1.3 !important;
-    margin: 0 0 3pt 0 !important;
-    font-style: italic !important;
-    color: #000 !important;
-  }
-
-  .case-study-testimonial cite {
-    font-size: 8pt !important;
-    font-weight: normal !important;
-    font-style: normal !important;
-    color: #333 !important;
   }
 }
 </style>

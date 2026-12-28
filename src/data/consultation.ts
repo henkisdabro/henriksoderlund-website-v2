@@ -96,21 +96,22 @@ export const consultationData = {
     ],
   },
   caseStudy: {
-    headline: '75% reduction in administrative time. AUD 285,000 in recovered revenue.',
+    headline: '75% less administrative time. An estimated AUD 285,000 in staff time saved.',
     title: 'Transforming Advertising Agency Operations Through Intelligent Automation',
+    context: 'I built this while employed at the agency, before consulting independently. The savings are internal estimates, calculated from the hours the automations replaced.',
     client: {
-      type: 'Global Advertising Agency',
+      type: 'Global advertising agency (in-house role)',
       team: '150+ creative and account management professionals',
       challenge: 'Manual campaign workflows causing delays, errors, and team burnout',
     },
     challenge: {
       title: 'The Challenge',
-      description: 'A leading advertising agency was struggling with complex, manual project workflows that involved multiple stakeholders, tight deadlines, and extensive documentation requirements. Their creative teams were spending 40% of their time on administrative tasks rather than strategic creative work.',
+      description: 'A leading advertising agency was struggling with complex, manual project workflows that involved multiple stakeholders, tight deadlines, and extensive documentation requirements. Creative teams were losing time to administrative tasks that should have gone into strategic creative work.',
       painPoints: [
-        'Manual project briefing process taking 2-3 days per campaign',
+        'Slow, manual project briefing for every campaign',
         'Inconsistent data entry across finance, creative, and client management systems',
         'No real-time visibility into project status or resource allocation',
-        'Revenue leakage from unbilled hours and delayed invoicing',
+        'Billable hours lost to internal administration',
         'High stress levels and overtime due to manual coordination tasks',
       ],
     },
@@ -142,32 +143,22 @@ export const consultationData = {
     },
     results: {
       title: 'The Results',
-      description: 'Within 12 weeks of implementation, the agency experienced transformational improvements across all key metrics:',
+      description: 'What the automations changed for the agency:',
       metrics: [
         {
           metric: 'Administrative Time Reduction',
           value: '75%',
-          description: 'Creative teams now spend 30+ hours per week on strategic work instead of admin tasks',
+          description: 'Estimated from the manual hours the automations replaced',
         },
         {
-          metric: 'Project Delivery Speed',
-          value: '60% faster',
-          description: 'Campaign launches reduced from 3 weeks to 1.2 weeks average',
-        },
-        {
-          metric: 'Revenue Recovery',
+          metric: 'Estimated Value of Time Saved',
           value: 'AUD 285,000',
-          description: 'Captured previously unbilled hours and improved invoicing accuracy',
+          description: 'Internal hours saved, valued at the rates they would otherwise be billed at',
         },
         {
           metric: 'Executive Visibility',
           value: 'Real-time',
-          description: 'Leadership team now has instant access to project status and profitability data',
-        },
-        {
-          metric: 'Team Satisfaction',
-          value: '8.2/10',
-          description: 'Employee satisfaction increased significantly with reduced manual workload',
+          description: 'Leadership gained instant access to project status and profitability data',
         },
       ],
     },
@@ -181,10 +172,6 @@ export const consultationData = {
         'Power BI for executive dashboard and reporting',
         'Zapier for rapid prototyping and non-technical integrations',
       ],
-    },
-    testimonial: {
-      quote: 'The workflow automation Henrik implemented has significantly improved our project delivery times and reduced administrative overhead. The investment paid for itself within four months, and our ROI continues to grow as the system scales with our business.',
-      author: 'Operations Manager, Global Advertising Agency',
     },
   },
   faq: {
@@ -208,7 +195,7 @@ export const consultationData = {
     },
     {
       question: 'What results can I expect?',
-      answer: 'Results vary by engagement, but past projects have delivered measurable outcomes including 75% reductions in administrative time, AUD 285,000 in recovered revenue, and 60% faster project delivery. Every engagement is structured around clear, quantifiable goals agreed upfront.',
+      answer: 'Results vary by engagement. In a previous in-house agency role, automations I built cut administrative time by 75% and saved an estimated AUD 285,000 in staff time. Every engagement is structured around clear, quantifiable goals agreed upfront.',
     },
     {
       question: 'How do I get started?',
